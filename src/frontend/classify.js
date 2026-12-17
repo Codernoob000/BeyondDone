@@ -11,7 +11,10 @@ function plain(node, depth = 0) {
   return (node.content ?? []).map(child => plain(child, depth + 1)).join('') + '\n\n';
 }
 
-const fieldLine = /^(customer|installed software version|previous software version|customer confirmed resolution)\s*:(.*)$/i;
+// Match one line at a time. Use the same spacing rules for valid fields
+// and for reserved labels with a missing or malformed separator in prose.
+const reservedLabel = /^(installed\s+software\s+version|previous\s+software\s+version|customer\s+confirmed\s+resolution)\b/i;
+const fieldLine = /^(customer|installed\s+software\s+version|previous\s+software\s+version|customer\s+confirmed\s+resolution)\s*:(.*)$/i;
 
 function readReport(doc) {
   if (doc?.type !== 'doc') return null;
@@ -28,10 +31,12 @@ function readReport(doc) {
     for (const line of lines) {
       const match = line.trim().match(fieldLine);
       if (!match) {
-        if (!narrative || /^(installed software version|previous software version|customer confirmed resolution)\b/i.test(line.trim())) return null;
+        if (!narrative || reservedLabel.test(line.trim())) return null;
         continue;
       }
-      const key = match[1].toLowerCase();
+      // Canonicalize only the label so duplicate checks share a key while
+      // internal whitespace in a Jira version name remains significant.
+      const key = match[1].toLowerCase().replace(/\s+/g, ' ');
       const raw = match[2].trim();
       const value = key === 'customer confirmed resolution' ? raw.toLowerCase() : raw;
       if (values.has(key) && values.get(key) !== value) {

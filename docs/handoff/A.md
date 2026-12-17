@@ -23,6 +23,10 @@ Put explanatory text in separate paragraphs after the labeled block, or separate
 
 ## Offline verification
 
+At cd817d2 the original 19 tests passed and all nine new regression tests failed before the fix. With released fix 5.0 and Yes, a separate paragraph containing `Customer  Confirmed Resolution: No` incorrectly yielded CONFIRMED. All three contradictory mocked loader rows also returned CONFIRMED.
+
+After the fix all 28 tests and both ESLint commands passed. Repeated spaces, tabs and non-breaking spaces between label words now identify the same field. Conflicts yield NEEDS_INFO even after narrative. The loader retains 5.0 for conflicting answers and clears the build for conflicting installations. Version values still match exactly after trimming, so `Build  5.0` differs from `Build 5.0`. No panel or contract changes are needed.
+
 On b895fff all 13 original tests passed but all three new narrative scenarios lost the customer and installed version. With the paragraph fix all 19 tests passed, including conflict detection, all seven outcomes, mocked pagination, concurrency, failures and refresh. The representative ADF cases returned BDS-1 AWAITING on 5.0, BDS-3 AFFECTED on 4.2 and BDS-4 NEEDS_INFO with an unknown build. Node 26 warns about inferred ES modules. ESLint passed. No dependency, permission or manifest changes.
 
 ```powershell

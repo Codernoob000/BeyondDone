@@ -22,6 +22,33 @@ function decision(...paragraphs) {
   return { customer, installedVersion, verdict };
 }
 
+const confirmed = ['Customer: Example', 'Installed Software Version: 5.0', 'Customer Confirmed Resolution: Yes'];
+for (const [name, gap] of [['repeated spaces', '  '], ['tab', '\t'], ['non-breaking space', '\u00a0']]) {
+  test(name + ' in a resolution label cannot hide a contradiction', () => {
+    assert.equal(decision(...confirmed, 'Customer' + gap + 'Confirmed Resolution: No').verdict, 'NEEDS_INFO');
+  });
+
+  test(name + ' in a version label cannot hide a contradiction after prose', () => {
+    assert.equal(decision(...confirmed, 'Checkout failed earlier.',
+      'Installed Software' + gap + 'Version: 4.2').verdict, 'NEEDS_INFO');
+  });
+}
+
+test('only labels collapse whitespace, preserving exact build names', () => {
+  const doc = description('Installed\tSoftware  Version:  Build  5.0 ',
+    'Customer\u00a0Confirmed Resolution: Yes');
+  assert.equal(evaluate(doc, [], ['Build  5.0']).verdict, 'CONFIRMED');
+  assert.equal(evaluate(doc, [], ['Build 5.0']).verdict, 'NEEDS_INFO');
+});
+
+test('spaced labels preserve narrative and malformed field protections', () => {
+  const story = 'Checkout failed earlier.';
+  assert.equal(decision(confirmed[1], story, 'Customer  Confirmed Resolution: Yes').verdict, 'AWAITING');
+  assert.equal(decision(...confirmed, story, 'Customer  Confirmed Resolution = No').verdict, 'NEEDS_INFO');
+  assert.equal(decision(...confirmed, 'Previous Software Version: 4.2',
+    'Previous\tSoftware Version: 4.1').verdict, 'NEEDS_INFO');
+});
+
 test('BDS-1 retains the pending checkout verification after an upgrade', () => {
   assert.deepEqual(decision(
     'Customer: Acme Corporation\nInstalled Software Version: 5.0\nPrevious Software Version: 4.2\nCustomer Confirmed Resolution: Awaiting confirmation',

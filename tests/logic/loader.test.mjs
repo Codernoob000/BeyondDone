@@ -16,11 +16,26 @@ function parent(count = 1) {
     issuelinks: Array.from({ length: count }, (_, i) => link('HELP-' + (count - i), i % 2 ? 'inwardIssue' : 'outwardIssue'))
   };
 }
-function ticket(version, answer) {
-  const content = ['Customer: Example', 'Installed Software Version: ' + version, 'Customer Confirmed Resolution: ' + answer]
+function ticket(version, answer, ...extraParagraphs) {
+  const content = ['Customer: Example', 'Installed Software Version: ' + version,
+    'Customer Confirmed Resolution: ' + answer, ...extraParagraphs]
     .map(text => ({ type: 'paragraph', content: [{ type: 'text', text }] }));
   return ok({ fields: { status: { name: 'Closed' }, description: { type: 'doc', content } } });
 }
+
+test('loader flags conflicting spaced labels and retains unambiguous builds', async () => {
+  const conflicts = ['Customer  Confirmed Resolution: No', 'Installed\u00a0Software Version: 4.2',
+    'Customer Confirmed\tResolution: No'];
+  const { loadImpact } = createLoader(async path => {
+    if (path === parentPath) return ok({ fields: parent(conflicts.length) });
+    const index = Number(path.match(/HELP-(\d+)/)[1]) - 1;
+    return ticket('5.0', 'Yes', conflicts[index]);
+  });
+  const { rows } = await loadImpact('DEV-1', config);
+  assert.deepEqual(rows.map(row => [row.verdict, row.installedVersion]), [
+    ['NEEDS_INFO', '5.0'], ['NEEDS_INFO', null], ['NEEDS_INFO', '5.0']
+  ]);
+});
 
 for (const count of [0, 1, 10, 11]) {
   test(count + ' visible links, ordered and bounded', async () => {
