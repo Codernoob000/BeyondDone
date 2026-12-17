@@ -3,7 +3,12 @@
 // dropping one cannot silently turn an ambiguous value into a valid build.
 function plain(node, depth = 0) {
   if (!node || depth > 64) throw new Error();
-  if (node.type === 'text' && typeof node.text === 'string') return node.text;
+  if (node.type === 'text' && typeof node.text === 'string') {
+    // Mark every affected line, retaining the original label for recognition.
+    if (node.text.includes('\0')) throw new Error();
+    return node.marks?.some(mark => mark.type === 'strike')
+      ? node.text.replace(/[^\r\n]+/g, '\0$&') : node.text;
+  }
   if (node.type === 'hardBreak') return '\n';
   if (!['doc', 'paragraph', 'blockquote', 'bulletList', 'orderedList', 'listItem',
     'panel', 'table', 'tableRow', 'tableCell', 'tableHeader', 'heading'].includes(node.type)) throw new Error();
@@ -20,6 +25,7 @@ function readReport(doc) {
   if (doc?.type !== 'doc') return null;
   const values = new Map();
   let conflict = false;
+  const struck = new Set();
   let narrative = false;
   for (const paragraph of plain(doc).split(/(?:\r?\n){2,}/)) {
     if (!paragraph.trim()) continue;
@@ -27,16 +33,21 @@ function readReport(doc) {
     // Only a leading block of labeled paragraphs can supply evidence.
     // Reject prose mixed into a metadata paragraph. Once a story begins,
     // later labels can expose conflicts but cannot fill in missing values.
-    if (!fieldLine.test(lines[0])) narrative = true;
+    if (!fieldLine.test(lines[0].replaceAll('\0', '').trim())) narrative = true;
     for (const line of lines) {
-      const match = line.trim().match(fieldLine);
+      const clean = line.replaceAll('\0', '').trim();
+      const match = clean.match(fieldLine);
       if (!match) {
-        if (!narrative || reservedLabel.test(line.trim())) return null;
+        if (!narrative || reservedLabel.test(clean)) return null;
         continue;
       }
       // Canonicalize only the label so duplicate checks share a key while
       // internal whitespace in a Jira version name remains significant.
       const key = match[1].toLowerCase().replace(/\s+/g, ' ');
+      if (line.includes('\0')) {
+        struck.add(key);
+        continue;
+      }
       const raw = match[2].trim();
       const value = key === 'customer confirmed resolution' ? raw.toLowerCase() : raw;
       if (values.has(key) && values.get(key) !== value) {
@@ -47,8 +58,10 @@ function readReport(doc) {
       }
     }
   }
+  for (const key of struck) values.delete(key);
   const known = value => value && !/^unknown$/i.test(value) ? value : null;
   return {
+    crossedOut: struck.size > 0,
     customer: known(values.get('customer')),
     installedVersion: known(values.get('installed software version')),
     answer: values.get('customer confirmed resolution'),
@@ -69,6 +82,7 @@ export function evaluate(doc, affected, releasedFixes) {
     ({ customer, installedVersion, verdict, evidence, nextAction });
   const missing = evidence => row('NEEDS_INFO', evidence, 'Verify the installed build and resolution using the request template.');
   if (!report) return missing('The description is missing or unsupported.');
+  if (report.crossedOut) return missing('A report field was crossed out. Verify the current value.');
   if (conflict) return missing('The description contains conflicting entries.');
   if (!installedVersion) return missing('No installed build was reported.');
   if (answer && !['yes', 'no', 'unknown', 'awaiting confirmation'].includes(answer)) {
