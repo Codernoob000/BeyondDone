@@ -7,24 +7,40 @@ function plain(node, depth = 0) {
   if (node.type === 'hardBreak') return '\n';
   if (!['doc', 'paragraph', 'blockquote', 'bulletList', 'orderedList', 'listItem',
     'panel', 'table', 'tableRow', 'tableCell', 'tableHeader', 'heading'].includes(node.type)) throw new Error();
-  return (node.content ?? []).map(child => plain(child, depth + 1)).join('') + '\n';
+  // A blank line ends a paragraph. A single hard break stays inside it.
+  return (node.content ?? []).map(child => plain(child, depth + 1)).join('') + '\n\n';
 }
+
+const fieldLine = /^(customer|installed software version|previous software version|customer confirmed resolution)\s*:(.*)$/i;
 
 function readReport(doc) {
   if (doc?.type !== 'doc') return null;
   const values = new Map();
   let conflict = false;
-  for (const line of plain(doc).split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const match = line.trim().match(/^(customer|installed software version|previous software version|customer confirmed resolution)\s*:(.*)$/i);
-    if (!match) return null;
-    const key = match[1].toLowerCase();
-    const raw = match[2].trim();
-    const value = key === 'customer confirmed resolution' ? raw.toLowerCase() : raw;
-    if (values.has(key) && values.get(key) !== value) {
-      conflict = true;
-      values.set(key, null);
-    } else values.set(key, value);
+  let narrative = false;
+  for (const paragraph of plain(doc).split(/(?:\r?\n){2,}/)) {
+    if (!paragraph.trim()) continue;
+    const lines = paragraph.trim().split(/\r?\n/);
+    // Only a leading block of labeled paragraphs can supply evidence.
+    // Reject prose mixed into a metadata paragraph. Once a story begins,
+    // later labels can expose conflicts but cannot fill in missing values.
+    if (!fieldLine.test(lines[0])) narrative = true;
+    for (const line of lines) {
+      const match = line.trim().match(fieldLine);
+      if (!match) {
+        if (!narrative || /^(installed software version|previous software version|customer confirmed resolution)\b/i.test(line.trim())) return null;
+        continue;
+      }
+      const key = match[1].toLowerCase();
+      const raw = match[2].trim();
+      const value = key === 'customer confirmed resolution' ? raw.toLowerCase() : raw;
+      if (values.has(key) && values.get(key) !== value) {
+        conflict = true;
+        values.set(key, null);
+      } else if (!narrative) {
+        values.set(key, value);
+      }
+    }
   }
   const known = value => value && !/^unknown$/i.test(value) ? value : null;
   return {

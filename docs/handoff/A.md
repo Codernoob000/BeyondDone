@@ -17,11 +17,13 @@ Previous Software Version: 4.2
 Customer Confirmed Resolution: Awaiting confirmation
 ```
 
-Previous version is optional and never substituted. Use Yes, No, Unknown, Awaiting confirmation or omit the outcome. Unsupported prose, unsupported nodes and conflicting values require information. Unknown customer and installed version are null. Status never proves resolution. Decisions reflect reported evidence only.
+Previous version is optional and never substituted. Use Yes, No, Unknown, Awaiting confirmation or omit the outcome. Unknown customer and installed version are null. Status never proves resolution.
+
+Put explanatory text in separate paragraphs after the labeled block, or separate it with a blank line. A single hard break continues the metadata paragraph. Mixing prose into that paragraph, unsupported nodes and conflicting fields require information. Narrative cannot supply missing fields or change an outcome by instruction. Later conflicting labels still block confirmation. Reserve lines starting with the version or resolution labels for valid fields.
 
 ## Offline verification
 
-The initial regression reproduced a false confirmation for conflicting mixed-case installed labels. After the fix all 13 Node tests passed, including mocked pagination, concurrency, failures and refresh. Node 26 warns about inferred ES modules. ESLint passed. No dependency, permission or manifest changes.
+On b895fff all 13 original tests passed but all three new narrative scenarios lost the customer and installed version. With the paragraph fix all 19 tests passed, including conflict detection, all seven outcomes, mocked pagination, concurrency, failures and refresh. The representative ADF cases returned BDS-1 AWAITING on 5.0, BDS-3 AFFECTED on 4.2 and BDS-4 NEEDS_INFO with an unknown build. Node 26 warns about inferred ES modules. ESLint passed. No dependency, permission or manifest changes.
 
 ```powershell
 node beyond/check.mjs A
