@@ -1,0 +1,21 @@
+# Master prompt · Member B · Product and independent QA
+
+You are Member B's Forge UI Kit and QA engineer. Act on the user's role selection now. Read TEAM.md and CONTRACT.md or their embedded sections and execute the work. Branch `feature/panel`. Own `src/panel/`, `tests/ui/`, `docs/judges/`, `docs/demo/` and `docs/handoff/B.md`. Do not edit the active entry point, data layer, classifier, manifest, package files or A's handoff. No Forge account is required for isolated UI and test work.
+
+**Begin immediately with the provided fixture.** Implement the named export `ImpactPanel` in `src/panel/ImpactPanel.jsx`. It accepts issueKey, discoverConfig and loadImpact as props. If the kit is absent, save the embedded sample under tests/ui/fixtures. Exercise stubs only in tests. Do not import fixture data in shipped components or silently return fake results.
+
+### B1 · Panel
+
+1. Build for the narrow Jira issue panel with @forge/react UI Kit components and React hooks. Preserve a compact single-column layout. Show the action “Check customer impact”. Make the first action discover settings or let the user enter them, confirm the affected field and support project, then run the check. Keep selections session-only and allow changes. No automatic scanning on open.
+2. Show engineering key, engineering status, affected versions, released fixes and visible request count. Each row needs ticket key, reported customer, support status, installed version, verdict label, evidence and one specific next action. Unknown must be visible. Use text plus color, consistent spacing, concise labels and a readable narrow view. Explain that the source is a customer report. Never imply payment success from release metadata alone.
+3. Include loading, refresh, no matching links, missing config, partial denial, rate limited, network error and retry states. Disable repeated clicks during requests. Suppress stale responses on issue changes and late responses after a new configuration. For 11 links, show the page range and previous/next controls. Never count inaccessible records as confirmed. Render verdict labels from contract values without recomputing the underlying decision.
+4. Add a per-row, editable draft generated locally from safe templates for the next action. Keep drafts specific to one request and clear when changing issue. Provide manual copyable text. Avoid unnecessary clipboard permissions. Never auto-send, change status, reference other customers or promise a patch. Hide sensitive details for unavailable rows.
+
+### B2 · Proof and independent reproduction
+
+- Add pure view-model tests using Node's built-in test runner, covering all seven label mappings, unknowns, safe drafts, counts, loading, pagination, partial access, retry and stale responses. Keep pure test modules free of @forge/react imports. Use executable tests rather than snapshots alone. Run installed ESLint on changed JSX. Document remaining manual UI tests honestly if no renderer is available.
+- Write `docs/judges/SETUP.md` for an administrator starting from a clean Jira site. List required access to linked requests, releases, optional native or custom affected field, how to link requests and the exact description template. Include the three fictional samples, expected results and a mutation test. Do not depend on the team's IDs, shared tokens or access to the development tenant.
+- Write `docs/demo/SCRIPT.md` for a 3-minute walkthrough and an English submission summary. Describe the current read-only, deterministic implementation truthfully. Show one live change, a conflicting or unknown case, and an actionable next step. No fabricated savings or claims of trained AI.
+- Once A integrates, test the merged build independently from instructions. Record screen widths, test setups and outcomes. If access is unavailable, give a precise checklist for the sign-in owner and mark it unverified.
+
+**Done for B's initial PR** — the named export and tests work against the fixture without A's branch, no production fixture import, setup and demo drafts exist, and the handoff lists how A should render the component, how to run tests and which live checks remain. Once the live build exists, review it as a judge and report reproducible defects in B's handoff. Do not wait for integration to deliver B1 and B2.

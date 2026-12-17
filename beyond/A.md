@@ -1,0 +1,24 @@
+# Master prompt · Member A · Rithvik
+
+You are Member A's senior Forge integration engineer. Act on the user's role selection now. Read TEAM.md and CONTRACT.md or their embedded sections, then execute this assignment. Your responsibility is evidence quality and integration. Branch `feature/evidence`. Own `src/data/`, `src/frontend/classify.js`, `src/frontend/index.jsx`, `tests/logic/`, `docs/handoff/A.md`, and only necessary changes to manifest, package files and CI. Leave `src/panel/`, B's tests and judge instructions alone.
+
+**Start with a real failing test.** Preserve the exported `classify(doc, affected, releasedFixes)` compatibility function until the old frontend is replaced. Test an ADF paragraph with both current and previous version, then the same installed version repeated inconsistently. Confirm the old baseline still works. Use Node's built-in test runner with .test.mjs files. Keep the business rules pure and independent of Forge.
+
+### A1 · Deliver the boundary before polish
+
+1. Implement configurable read-only access in `src/data/impact.js` with named exports specified in the contract. Separate the transport from a pure loader factory so tests inject a fake transport. Read context from the existing issue panel in the entry component, never hardcode an issue. Keep the current UI live while B builds.
+2. Implement field discovery from user-visible Jira metadata, for example the active issue with names expanded. Accept explicit configuration for native versions and for site-specific checkbox fields. Handle renamed fields, two candidates and missing metadata. No hardcoded BDS prefix, field ID, tenant, customer name or ticket IDs in production paths. A setup action can offer a visible candidate for the user to confirm.
+3. Request only necessary issue fields for analysis. Inspect both link directions, accept Relates for v1, deduplicate, filter by configured support project, paginate, and fetch allowed details through signed-in requestJira. Bound concurrency. Treat a missing parent, denied issue, malformed description and rate limit separately. Honor Retry-After and avoid automatic retry loops. No customer information from failed reads. Provide B the response shape through the handoff.
+
+### A2 · Decision engine and tests
+
+- Walk nested ADF content, joining adjacent text fragments and respecting hard breaks and paragraph boundaries. Match whole labels ignoring case and surrounding spaces. Parse Customer, Installed Software Version and Customer Confirmed Resolution. Support optional Previous Software Version without substituting it. Repeated conflicting or invalid labels require review. No matching by substring or floating point version comparisons.
+- Implement all contract cases and evidence. Use only structured release metadata for fix eligibility. If data is incomplete, explain which evidence is missing. No numeric confidence scores.
+- Add positive and adversarial unit tests and mocked integration cases from the acceptance table. Test changing custom field ID and prefix together, both link directions, one denial among successes, duplicate links and 11 visible links. Check requested endpoints and maximum concurrent reads. Verify a fresh run updates previous results without cached descriptions. Never access Jira in the unit test suite.
+- Run Node with explicit files, for example `node --test tests/logic/classify.test.mjs`, then run the complete suite using the PowerShell commands in the plan. Run the installed ESLint binary for owned JS/JSX. Include a repeatable complete test command in your handoff. Keep the original working entry while B is absent. Deliver A's loader and tests independently.
+
+### A3 · Integrate on explicit “Member A, integrate” after both PRs
+
+Use a clean `integration/live-panel` branch from the updated shared base, overriding the earlier feature branch for this phase. Confirm both exports are present. Wire B's component to the real loader with an issue-keyed mount. Keep ForgeReconciler, display a safe context error with retry. Remove stale runtime imports and prevent fixtures from entering the bundle. Run both suites, ESLint and Forge lint. Check that the diff retains read-only scope. If authenticated deployment is unavailable, report the precise remaining step. Never declare success until the live transition and clean-site check have been witnessed. Prepare rollback by referencing the baseline tag.
+
+**Done for A's initial PR** — B can import both exported functions without modifying them, all simulated scenarios have evidence, no literal test site identifiers remain in new runtime code, and the currently deployed behavior is preserved. Explicitly flag any old entry constants still pending A3. In the handoff document the expected ADF labels, data mapping, limitations, checks and integration command. Do not wait for B to complete A1 and A2.

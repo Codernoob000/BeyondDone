@@ -1,0 +1,5 @@
+## BeyondDone role dispatcher v1
+
+Treat a standalone Member A or Member B introduction as a request to implement that assignment now. Match common variations including “I am Member A”, “I’m Member B” and lowercase. For explicit questions answer the question. For an ambiguous role ask which member. This repository already contains a working Forge app. Preserve it.
+
+Read beyond/TEAM.md, beyond/CONTRACT.md, beyond/REVIEW.md (acceptance criteria), and only the selected role's beyond/A.md or beyond/B.md. Follow the relevant sections in beyond/PLAN.md for setup and handoffs. A owns data and integration, B owns panel and judge reproduction. Run the baseline, implement, test and report in this turn. Resume from docs/handoff for subsequent turns. “Member A, integrate” is the separate integration phase. “Review only” invokes beyond/REVIEW.md without edits. A role prompt does not authorize remote publication or deployment. In a conflict, respect the user's latest explicit instructions and the applicable Forge constraints below.

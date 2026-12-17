@@ -1,0 +1,44 @@
+{
+  "issueKey": "BDE-1",
+  "engineeringStatus": "Done",
+  "affectedVersions": [
+    "4.0",
+    "4.1",
+    "4.2"
+  ],
+  "releasedFixes": [
+    "5.0"
+  ],
+  "visibleCount": 3,
+  "page": 0,
+  "hasMore": false,
+  "rows": [
+    {
+      "ticketKey": "BDS-1",
+      "customer": "Acme Corporation",
+      "installedVersion": "5.0",
+      "supportStatus": "Open",
+      "verdict": "AWAITING",
+      "evidence": "5.0 contains the fix. Customer verification is pending.",
+      "nextAction": "Ask the customer to retest checkout."
+    },
+    {
+      "ticketKey": "BDS-3",
+      "customer": "Nova Technologies",
+      "installedVersion": "4.2",
+      "supportStatus": "Open",
+      "verdict": "AFFECTED",
+      "evidence": "4.2 is affected. The customer reports the failure persists.",
+      "nextAction": "Check upgrade constraints and available patches."
+    },
+    {
+      "ticketKey": "BDS-4",
+      "customer": "Orbit Systems",
+      "installedVersion": null,
+      "supportStatus": "Open",
+      "verdict": "NEEDS_INFO",
+      "evidence": "No installed build was reported.",
+      "nextAction": "Ask for the installed build and environment."
+    }
+  ]
+}

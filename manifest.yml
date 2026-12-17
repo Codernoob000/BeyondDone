@@ -1,0 +1,19 @@
+modules:
+  jira:issuePanel:
+    - key: beyonddone-hello-world-issue-panel
+      resource: main
+      render: native
+      title: BeyondDone
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+permissions:
+  scopes:
+    - read:jira-work
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/53908a6c-fe32-4c61-a7e8-2d74a64d7f50

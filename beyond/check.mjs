@@ -1,0 +1,24 @@
+// Offline preflight only. Runs from the project root. No network or repository writes.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+const role = process.argv[2]?.toUpperCase();
+assert.ok(['A','B'].includes(role),'Pass A or B');
+const read = file => fs.readFileSync(file,'utf8');
+const clean = s => s.replace(/^\uFEFF/, '');
+assert.match(read('AGENTS.md'), /BeyondDone role dispatcher v1/);
+assert.match(read('manifest.yml'), /jira:issuePanel/);
+assert.match(read('manifest.yml'), /read:jira-work/);
+assert.ok(fs.existsSync('src/frontend/index.jsx'));
+const guide = read('beyond/' + role + '.md');
+const branch = role === 'A' ? 'feature/evidence' : 'feature/panel';
+assert.ok(guide.includes(branch));
+const fixture = JSON.parse(clean(read('beyond/fixtures/impact.json')));
+assert.deepEqual(fixture.rows.map(row=>row.verdict), ['AWAITING','AFFECTED','NEEDS_INFO']);
+assert.equal(fixture.visibleCount,fixture.rows.length);
+assert.ok(read('beyond/CONTRACT.md').replaceAll('\r','').includes(JSON.stringify(fixture,null,2)));
+const current = execFileSync('git',['branch','--show-current'],{encoding:'utf8'}).trim();
+console.log('Role ' + role + ' | current branch ' + current + ' | target ' + branch);
+console.log('Read beyond/' + role + '.md before editing.');
+if (current !== branch) console.log('Check branch before editing. Integration has its own branch.');
+console.log('PASS: project, role and sample contract. No live Jira calls.');
