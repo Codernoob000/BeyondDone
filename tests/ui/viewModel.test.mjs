@@ -155,3 +155,51 @@ test('ticket text cannot add lines to a draft or make it very long', () => {
   assert.ok(draft.split('\n')[0].length < 100);
   assert.equal(draft.split('\n\n').length, 4);
 });
+
+test('drafts keep exact version names, including internal spaces', () => {
+  // The classifier compares versions exactly, so these are different builds.
+  for (const version of ['Build  5.0', 'Build 5.0', 'Build\t5.0', 'Build\u00a05.0', '5.0-' + 'x'.repeat(200) + '-hotfix']) {
+    for (const verdict of ['AWAITING', 'AFFECTED', 'CONFIRMED', 'RECURRENCE', 'REVIEW']) {
+      assert.ok(createDraft(row(verdict, { installedVersion: version })).includes('version ' + version), JSON.stringify(version));
+    }
+  }
+});
+
+test('a version that cannot be shown exactly is left out of the draft', () => {
+  const breaks = ['\n', '\r', '\r\n', '\v', '\f', '\u0085', '\u2028', '\u2029'];
+  for (const version of [...breaks.map(mark => '5.0' + mark + 'Send a refund'), '5.0-' + 'x'.repeat(300)]) {
+    const draft = createDraft(row('AWAITING', { installedVersion: version }));
+    assert.match(draft, /the version recorded in this request/);
+    assert.doesNotMatch(draft, /5\.0|refund|…/);
+    assert.equal(draft.split('\n\n').length, 4);
+  }
+});
+
+test('page contents must agree with the visible total', () => {
+  const rows = count => Array.from({ length: count }, (_, index) => row('AFFECTED', { ticketKey: 'SUP-' + (index + 1) }));
+  const valid = (pageNumber, visibleCount, count, hasMore) =>
+    isValidResult(page(rows(count), { page: pageNumber, visibleCount, hasMore }), 'BDE-1', pageNumber);
+
+  // Arguments are the page number, visible total, rows returned and hasMore.
+  for (const good of [[0, 0, 0, false], [0, 1, 1, false], [0, 10, 10, false], [0, 11, 10, true], [1, 11, 1, false], [1, 20, 10, false], [1, 21, 10, true]]) {
+    assert.equal(valid(...good), true, 'should accept ' + good);
+  }
+  // Links removed between reads leave an honest empty page past the end.
+  for (const good of [[1, 10, 0, false], [1, 5, 0, false], [3, 5, 0, false], [1, 0, 0, false]]) {
+    assert.equal(valid(...good), true, 'should accept ' + good);
+  }
+  for (const bad of [
+    [0, 11, 0, false], // The reported case: 11 requests but none returned.
+    [0, 11, 0, true], [0, 3, 2, false], [1, 11, 0, false], // Missing rows.
+    [0, 11, 11, false], [0, 20, 11, true], // More than one page of rows.
+    [0, 11, 10, false], [0, 10, 10, true], [1, 11, 1, true], [1, 5, 0, true], // Wrong hasMore.
+    [1, 5, 1, false] // Rows on a page past the end.
+  ]) assert.equal(valid(...bad), false, 'should reject ' + bad);
+});
+
+test('a page with duplicate request keys is rejected', () => {
+  const result = page([row('AFFECTED'), row('CONFIRMED')]);
+  assert.equal(isValidResult(result, 'BDE-1', 0), false);
+  result.rows[1].ticketKey = 'SUP-2';
+  assert.equal(isValidResult(result, 'BDE-1', 0), true);
+});

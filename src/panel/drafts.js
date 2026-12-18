@@ -4,11 +4,23 @@
 // The wording asks questions and reports what is recorded. It must not promise
 // a fix, a date or an upgrade. Nothing here sends or saves a message.
 
-// Ticket text is untrusted. Keep a value on one line and at a sensible length
-// so it cannot add extra paragraphs to a reply.
-function inline(value, limit = 80) {
+// Ticket text is untrusted. Keep a customer name on one line and at a sensible
+// length so it cannot add extra paragraphs to a reply.
+function customerName(value, limit = 80) {
   const clean = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
   return clean.length > limit ? clean.slice(0, limit - 1).trimEnd() + '…' : clean;
+}
+
+// Jira limits version names to 255 characters.
+const MAX_VERSION_LENGTH = 255;
+
+// A version is an exact label: "Build  5.0" and "Build 5.0" can be different
+// builds. Show it unchanged or not at all. Shortening it, or replacing a line
+// break inside it, could name a build the customer does not have.
+function versionName(value) {
+  const exact = typeof value === 'string' ? value.trim() : '';
+  const isSafe = exact && exact.length <= MAX_VERSION_LENGTH && !/[\n\r\v\f\u0085\u2028\u2029]/.test(exact);
+  return isSafe ? 'version ' + exact : 'the version recorded in this request';
 }
 
 const TEMPLATES = {
@@ -42,11 +54,10 @@ const TEMPLATES = {
 // could not be read or a verdict this version does not recognize.
 export function createDraft(row) {
   if (!Object.hasOwn(TEMPLATES, row.verdict)) return null;
-  const customer = inline(row.customer);
-  const version = inline(row.installedVersion);
+  const customer = customerName(row.customer);
   return [
     customer ? 'Hello ' + customer + ' team,' : 'Hello,',
-    ...TEMPLATES[row.verdict](version ? 'version ' + version : 'your installed version'),
+    ...TEMPLATES[row.verdict](versionName(row.installedVersion)),
     'Thank you.'
   ].join('\n\n');
 }

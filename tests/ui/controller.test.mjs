@@ -151,6 +151,12 @@ test('a page for another issue is refused', async () => {
   assert.equal(panel.state().result, null);
 });
 
+test('an inconsistent page shows an error instead of a false total', async () => {
+  const panel = await ready({ load: async () => ({ ...copy(fixture), rows: [], visibleCount: 11, hasMore: false }) });
+  assert.equal(panel.state().error.code, 'BAD_DATA');
+  assert.equal(panel.state().result, null);
+});
+
 test('a rate limit blocks every read for the requested time, then waits for a click', async () => {
   const panel = await ready({ load: async () => { throw failure('RATE_LIMIT', { retryAfterSeconds: 30 }); } });
   assert.equal(panel.timers[0].milliseconds, 30000);
@@ -179,9 +185,11 @@ test('a rate limit without a delay allows a manual retry, and closing cancels th
 
 test('paging requests the right page, and refresh stays on it', async () => {
   const load = async (issueKey, config, page) => ({
-    ...copy(fixture), page, visibleCount: 11, hasMore: page === 0, rows: copy(fixture.rows).slice(0, page ? 1 : 3)
+    ...copy(fixture), page, visibleCount: 11, hasMore: page === 0,
+    rows: Array.from({ length: page ? 1 : 10 }, (_, index) => ({ ...fixture.rows[0], ticketKey: 'BDS-' + (page * 10 + index + 1) }))
   });
   const panel = await ready({ load });
+  assert.equal(panel.state().result.rows.length, 10);
   await panel.controller.loadPage(1);
   await panel.controller.refresh();
   assert.deepEqual(panel.calls.load.map(call => call[2]), [0, 1, 1]);

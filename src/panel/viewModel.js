@@ -116,15 +116,24 @@ export function resultView(result) {
 
 const isStringList = value => Array.isArray(value) && value.every(item => typeof item === 'string');
 
+// Check that the rows, the total and hasMore all describe the same page.
+function isConsistentPage({ rows, visibleCount, hasMore }, page) {
+  const start = page * PAGE_SIZE;
+  // Past the last request this is zero. That is valid, because links can be
+  // removed between reads while the viewer is on a later page.
+  const expectedRows = Math.max(0, Math.min(PAGE_SIZE, visibleCount - start));
+  const uniqueKeys = new Set(rows.map(row => row.ticketKey));
+  return rows.length === expectedRows && uniqueKeys.size === rows.length &&
+    hasMore === (start + PAGE_SIZE < visibleCount);
+}
+
 // Reject a malformed page instead of showing totals that might be wrong.
 export function isValidResult(result, issueKey, page) {
   return Boolean(result) && result.issueKey === issueKey && result.page === page &&
-    typeof result.hasMore === 'boolean' &&
     isStringList(result.affectedVersions) && isStringList(result.releasedFixes) &&
     Array.isArray(result.rows) && result.rows.every(row => text(row?.ticketKey)) &&
     Number.isSafeInteger(result.visibleCount) && result.visibleCount >= 0 &&
-    // A page can be empty when links were removed after the previous read.
-    (result.rows.length === 0 || page * PAGE_SIZE + result.rows.length <= result.visibleCount);
+    isConsistentPage(result, page);
 }
 
 // The data layer tags failures with a code. Never show error.message, because
