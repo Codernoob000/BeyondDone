@@ -1,4 +1,50 @@
 modules:
+  rovo:agent:
+    - key: beyond-resolution
+      name: BeyondDone Resolution Review
+      description: Prioritize follow-up on linked Jira requests using reported outcomes.
+      prompt: |
+        Ask for an engineering issue key, the affected versions field ID from the panel
+        and the support project key. Never guess these inputs. Run check-impact on request.
+        Report request keys and evidence in returned order. Distinguish recurrence reports
+        from unverified outcomes. Never claim an installation or fix is independently verified.
+        Report counts only for this page. If hasMore, offer the next page on request.
+        Keep unreadable requests separate. For an error show only the code and any retry delay.
+        Do not automatically retry, send messages, create tasks or change issues.
+      conversationStarters:
+        - Which linked requests need follow-up?
+      actions:
+        - check-impact
+  action:
+    - key: check-impact
+      name: Check customer impact
+      description: Read one page of visible linked support requests for a Jira engineering issue.
+      actionVerb: GET
+      function: impact-read
+      inputs:
+        issueKey:
+          title: Engineering issue key
+          type: string
+          required: true
+          description: The exact engineering issue key supplied by the user.
+        affectedFieldId:
+          title: Affected versions field ID
+          type: string
+          required: true
+          description: The field ID confirmed in the panel, versions or customfield_ followed by digits.
+        supportProjectKey:
+          title: Support project key
+          type: string
+          required: true
+          description: The exact support project key without a trailing hyphen.
+        page:
+          title: Page number
+          type: integer
+          required: false
+          description: One-based page number. Defaults to 1.
+  function:
+    - key: impact-read
+      handler: agent.check
   jira:issuePanel:
     - key: beyonddone-hello-world-issue-panel
       resource: main
