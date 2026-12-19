@@ -1,8 +1,12 @@
-# Optional Rovo proof of concept
+# Rovo reporting and discovery
+
+Ask for impact by engineering key alone. Automatic selection uses populated native versions and a single external linked project as a candidate. This does not verify the project type. Check the source footer and supply explicit overrides when needed.
+
+BEYONDDONE_APPROVED_LABELS is an optional, environment-wide comma-separated list of operator-approved synthetic display names. Leave unset outside isolated demos. Matching is exact and does not authenticate customer identity. Numeric dotted versions are reported verbatim when safe. Conflicts and unavailable rows suppress both fields. The UTC check time describes retrieval only.
 
 Keep this patch on a separate experimental branch from the integrated, tested outcome build. It changes the manifest. It is not part of the core delivery. Install @forge/api as an explicit dependency on that branch only (npm install --save-exact @forge/api), inspect the lockfile and run a clean npm ci. Run the tests from Integration.md and Forge lint. Review read:jira-work and the new modules before any deployment. No app-level fallback. If the workspace cannot authorize the signed-in user, fail the experiment and keep the panel.
 
-The action takes issueKey, affectedFieldId, supportProjectKey and an optional one-based page. It reports ticket keys, controlled verdicts, explanatory copy and page counts. No raw description, customer name, free-text build value or draft enters its result. Reported observation times can appear in the evidence. A malformed input cannot be used to send an arbitrary request. The action has no writes. This is a snapshot, not a background monitor.
+The action takes issueKey, optional affectedFieldId and supportProjectKey overrides and an optional one-based page. It reports ticket keys, controlled verdicts, explanatory copy and page counts. No raw description or draft enters its result. The action has no writes.
 
 ## Development-only acceptance
 

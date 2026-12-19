@@ -1,9 +1,22 @@
 import { createLoader, linkedKeys, readIssue } from '../data/loader.js';
 
-// Only projection-safe fields leave this boundary. Ticket text, customer names
-// and arbitrary version strings must not enter the agent's instructions.
+// Only operator-approved display labels and numeric release identifiers may
+// accompany the controlled evidence. Never accept approval from a tool input.
+function projectReport(row, labels) {
+  const { ticketKey, verdict, evidence, nextAction } = row;
+  const result = { ticketKey, verdict, evidence, nextAction };
+  if (verdict === 'UNAVAILABLE') return result;
+  if (verdict === 'NEEDS_INFO' && evidence !== 'No installed build was reported.') return result;
+  const label = labels.find(value => value === row.customer);
+  if (label) result.customerLabel = label;
+  if (typeof row.installedVersion === 'string' &&
+      /^\d{1,5}(?:\.\d{1,5}){1,3}$/.test(row.installedVersion)) {
+    result.reportedVersion = row.installedVersion;
+  }
+  return result;
+}
 const rank = ['RECURRENCE', 'AFFECTED', 'NEEDS_INFO', 'REVIEW', 'AWAITING', 'UNAVAILABLE', 'CONFIRMED'];
-export async function checkImpact(payload, request) {
+export async function checkImpact(payload, request, approvedLabels = '') {
   const { issueKey, page = 1 } = payload ?? {};
   let { affectedFieldId, supportProjectKey } = payload ?? {};
   const valid = (value, pattern) => typeof value === 'string' &&
@@ -34,13 +47,16 @@ export async function checkImpact(payload, request) {
       read = path => path === parentPath ? { ok: true, json: async () => issue } : request(path);
     }
     const result = await createLoader(read).loadImpact(issueKey, { affectedFieldId, supportProjectKey }, page - 1);
-    const rows = result.rows.map(({ ticketKey, verdict, evidence, nextAction }) =>
-      ({ ticketKey, verdict, evidence, nextAction }));
+    const labels = approvedLabels.split(',').map(s => s.trim())
+      .filter(s => /^[\p{L}\p{N}][\p{L}\p{N} &.'-]{0,63}$/u.test(s));
+    const rows = result.rows.map(row => projectReport(row, labels));
     rows.sort((a, b) => rank.indexOf(a.verdict) - rank.indexOf(b.verdict));
     const confirmed = rows.filter(r => r.verdict === 'CONFIRMED').length;
     const unreadable = rows.filter(r => r.verdict === 'UNAVAILABLE').length;
     return {
       issueKey: result.issueKey, affectedFieldId, supportProjectKey,
+      checkedAtUtc: new Date().toISOString(),
+      source: 'Linked Jira request descriptions. Versions and outcomes are reported, not independently verified.',
       page, hasMore: result.hasMore, visibleRequests: result.visibleCount,
       onThisPage: { confirmed, unreadable, followUp: rows.length - confirmed - unreadable },
       rows

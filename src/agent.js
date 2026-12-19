@@ -6,5 +6,5 @@ export async function check(payload) {
     const { key, fields } = parseRead(path);
     const query = new URLSearchParams({ fields });
     return api.asUser().requestJira(route`/rest/api/3/issue/${key}?${query}`);
-  });
+  }, process.env.BEYONDDONE_APPROVED_LABELS);
 }
