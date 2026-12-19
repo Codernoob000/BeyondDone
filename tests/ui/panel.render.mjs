@@ -162,3 +162,25 @@ test('eleven requests offer working next and previous buttons', async () => {
   await panel.click('Previous page');
   assert.match(panel.text(), /Requests 1–10 of 11/);
 });
+
+test('a recurrence adds a warning above the list, and other results do not', async () => {
+  const usual = await openResults();
+  assert.equal(usual.find('SectionMessage').length, 0);
+
+  const rows = structuredClone(fixture.rows);
+  rows[1].verdict = 'RECURRENCE';
+  const one = await openResults({ loadImpact: async () => ({ ...fixture, rows }) });
+  const [warning] = one.find('SectionMessage');
+  assert.equal(warning.props.title, 'Problem reported again on a released fix');
+  assert.match(one.text(), /BDS-3 reports that the problem continues/);
+  assert.ok(one.text().indexOf('BDS-3 reports') < one.text().indexOf('Acme Corporation'));
+
+  const many = Array.from({ length: 10 }, (_, index) => ({ ...rows[1], ticketKey: 'BDS-' + (index + 1) }));
+  const partial = await openResults({ loadImpact: async () => ({ ...fixture, rows: many, visibleCount: 11, hasMore: true }) });
+  assert.match(partial.text(), /BDS-1, BDS-2, .*BDS-10 report that .* on this page/);
+});
+
+test('results without times show no empty time labels', async () => {
+  const panel = await openResults();
+  assert.doesNotMatch(panel.text(), /Checked at|Last Jira edit|null|undefined|false/);
+});

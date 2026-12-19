@@ -1,6 +1,55 @@
 # Member B · Panel and independent QA
 
-Branch `feature/panel`, based on 8a9cff0. B1 and B2 are ready for review. Nothing has been checked in a live Jira site yet. The entry point, data layer, manifest and package files are unchanged.
+The first panel is merged and running in live Jira. The current work is the redesign on `feature/ui-polish`, which now includes `feature/demo-readiness` at 3195d57 and targets that branch. The redesign has not run in live Jira yet.
+
+## UI redesign, 19 December 2026
+
+| Area | Change |
+|---|---|
+| Summary | One box with the follow-up count, a total per status in order of urgency, and the release facts |
+| Recurrence | A warning above the list names each request, and its card has a red border |
+| Cards | Request, customer and status share the first line. Version, status and last edit share the second |
+| Next step | Highlighted, with the draft button beside it |
+| Fix | `border.radius` is not a token in this UI Kit version, so `radius.medium` replaces it |
+
+Data, verdicts, request order, the contract and permissions are unchanged.
+
+Member A's panel changes are kept: "Reported version", "Last Jira edit", "Checked at" and both notes about what the evidence can and cannot show. When the data has no times, the panel leaves those labels out.
+
+Conflicts with `feature/demo-readiness` were resolved by keeping B's `src/panel/` and `tests/ui/`, and Member A's version of everything else, including `docs/demo/SCRIPT.md`.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `npm ci` | Pass |
+| Logic tests, including the agent and judge guide | 81 of 81 pass |
+| Render tests | 12 of 12 pass |
+| ESLint on `src` and `tests` | Pass |
+| Local browser preview with Atlassian's components at 280, 320, 500, 700 and 1100 pixels | Nothing overflows |
+
+In the preview, a six-request sample is 1260 pixels high at 700 pixels wide, down from 1512. At 320 pixels wide it is 2090, up from 1824, because it now shows the warning, totals and times. The preview is not live Jira.
+
+### Live checks on 19 December 2026
+
+B ran these on the development site, on the build before the redesign. B's account could open BDE-1 but not the BDS project.
+
+| Check | Result |
+|---|---|
+| Opening the issue shows only the start button | Pass |
+| Without access to the support project, the panel shows 0 visible requests, "No linked requests found" and no customer details | Pass |
+| Refresh returns the same result | Pass |
+| Project key `BDS-1` is refused with a clear message | Pass |
+| After results load, Tab moves to Refresh with a visible outline | Pass |
+| Customer results, drafts, recurrence and issue switching | Blocked until B can open BDS |
+
+Lines in the live panel are spaced further apart than in the local preview. Check the redesign's height once it is deployed.
+
+### Check before recording the demo
+
+The demo script gives BDE-1 six linked requests and the native field `versions`. On the development site, B saw the custom field `customfield_10046` on BDE-1. Member A listed Nova as BDS-3 there, but the script says BDS-2. Confirm which site the script describes.
+
+# Earlier work
 
 ## Open items for Member A
 

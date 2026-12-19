@@ -7,13 +7,14 @@
 export const PAGE_SIZE = 10;
 
 // Lozenge appearances add color, but the label always carries the meaning.
+// The order is most to least urgent, and the status totals follow it.
 const VERDICTS = {
-  AWAITING: { label: 'Awaiting confirmation', appearance: 'inprogress' },
-  AFFECTED: { label: 'Still affected', appearance: 'removed' },
-  NEEDS_INFO: { label: 'Information required', appearance: 'moved' },
-  CONFIRMED: { label: 'Customer confirmed', appearance: 'success' },
   RECURRENCE: { label: 'Investigate recurrence', appearance: 'removed' },
+  AFFECTED: { label: 'Still affected', appearance: 'removed' },
   REVIEW: { label: 'Review customer evidence', appearance: 'new' },
+  NEEDS_INFO: { label: 'Information required', appearance: 'moved' },
+  AWAITING: { label: 'Awaiting confirmation', appearance: 'inprogress' },
+  CONFIRMED: { label: 'Customer confirmed', appearance: 'success' },
   UNAVAILABLE: { label: 'Request unavailable', appearance: 'default' }
 };
 
@@ -44,7 +45,8 @@ export function rowView(row) {
     // Only link well-formed keys. The path is relative to the viewer's site.
     href: ISSUE_KEY.test(row.ticketKey) ? '/browse/' + row.ticketKey : null,
     label: verdict.label,
-    appearance: verdict.appearance
+    appearance: verdict.appearance,
+    isRecurrence: row.verdict === 'RECURRENCE'
   };
   // Use fixed wording for an unreadable request. Even if a caller passes
   // customer details by mistake, they must not reach the screen.
@@ -85,11 +87,18 @@ export function summarize(result) {
   else if (followUp === 0) headline = 'No follow-up needed for the ' + plural(checked, 'request') + ' checked' + scope;
   else headline = followUp + ' of ' + plural(checked, 'checked request') + scope +
     (followUp === 1 ? ' needs' : ' need') + ' follow-up';
+  return { headline, scope, followUp, confirmed, unavailable, statuses: countStatuses(result.rows) };
+}
 
-  const details = [];
-  if (confirmed) details.push(plural(confirmed, 'request') + ' with customer confirmation');
-  if (unavailable) details.push(unavailable + ' could not be read');
-  return { headline, detail: details.join(' · '), followUp, confirmed, unavailable };
+// One total per status on this page. Statuses with no requests are left out.
+function countStatuses(rows) {
+  const counts = new Map(Object.values(VERDICTS).map(({ label, appearance }) => [label, { label, appearance, count: 0 }]));
+  for (const row of rows) {
+    const { label, appearance } = describeVerdict(row.verdict);
+    if (!counts.has(label)) counts.set(label, { label, appearance, count: 0 });
+    counts.get(label).count++;
+  }
+  return [...counts.values()].filter(status => status.count > 0);
 }
 
 export function pagination(result) {
@@ -108,6 +117,7 @@ export function pagination(result) {
 }
 
 export function resultView(result) {
+  const rows = result.rows.map(rowView);
   return {
     issueKey: result.issueKey,
     checkedAt: displayUtc(result.checkedAtUtc),
@@ -118,7 +128,9 @@ export function resultView(result) {
     isEmpty: result.visibleCount === 0,
     summary: summarize(result),
     pages: pagination(result),
-    rows: result.rows.map(rowView)
+    rows,
+    recurrences: rows.filter(row => row.isRecurrence),
+    hasEditTimes: rows.some(row => row.lastEdit)
   };
 }
 

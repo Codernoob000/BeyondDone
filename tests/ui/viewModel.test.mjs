@@ -68,8 +68,7 @@ test('only well-formed request keys become links', () => {
 test('summary separates confirmed and unreadable requests', () => {
   const summary = summarize(page([row('CONFIRMED'), row('UNAVAILABLE'), row('AFFECTED')]));
   assert.equal(summary.headline, '1 of 2 checked requests needs follow-up');
-  assert.equal(summary.detail, '1 request with customer confirmation · 1 could not be read');
-  assert.equal(summarize(page([row('CONFIRMED'),row('CONFIRMED')])).detail, '2 requests with customer confirmation');
+  assert.deepEqual([summary.confirmed, summary.unavailable], [1, 1]);
   assert.equal(summarize(page([row('CONFIRMED')])).headline, 'No follow-up needed for the 1 request checked');
   assert.equal(summarize(page([row('UNAVAILABLE')])).headline, 'No requests could be checked');
   // An unfamiliar verdict still needs a person to look at it.
@@ -203,4 +202,36 @@ test('a page with duplicate request keys is rejected', () => {
   assert.equal(isValidResult(result, 'BDE-1', 0), false);
   result.rows[1].ticketKey = 'SUP-2';
   assert.equal(isValidResult(result, 'BDE-1', 0), true);
+});
+
+test('status totals are ordered by urgency and add up to the rows on the page', () => {
+  const { statuses } = summarize(page([
+    row('UNAVAILABLE'), row('CONFIRMED'), row('RECURRENCE'), row('AFFECTED'), row('RECURRENCE'), row('NEW_VALUE')
+  ]));
+  assert.deepEqual(statuses.map(status => [status.label, status.count]), [
+    ['Investigate recurrence', 2], ['Still affected', 1], ['Customer confirmed', 1],
+    ['Request unavailable', 1], ['Unrecognized result', 1]
+  ]);
+});
+
+test('only a recurrence verdict is flagged, in the order received', () => {
+  const others = ['AWAITING', 'AFFECTED', 'NEEDS_INFO', 'CONFIRMED', 'REVIEW', 'UNAVAILABLE', 'NEW_VALUE'];
+  assert.deepEqual(resultView(page(others.map(verdict => row(verdict)))).recurrences, []);
+  const view = resultView(page([
+    row('RECURRENCE', { ticketKey: 'SUP-9' }), row('AFFECTED', { ticketKey: 'SUP-2' }), row('RECURRENCE', { ticketKey: 'SUP-4' })
+  ]));
+  assert.deepEqual(view.recurrences.map(item => item.ticketKey), ['SUP-9', 'SUP-4']);
+  assert.deepEqual(view.rows.map(item => item.ticketKey), ['SUP-9', 'SUP-2', 'SUP-4']);
+});
+
+test('times are optional and shown only when valid', () => {
+  const time = '2024-02-01T05:00:00.000Z';
+  const shown = resultView(page([row('REVIEW', { requestUpdatedAtUtc: time })], { checkedAtUtc: time }));
+  assert.equal(shown.checkedAt, '2024-02-01 05:00 UTC');
+  assert.equal(shown.rows[0].lastEdit, '2024-02-01 05:00 UTC');
+  assert.equal(shown.hasEditTimes, true);
+  for (const bad of [undefined, null, 'yesterday', 5]) {
+    const view = resultView(page([row('REVIEW', { requestUpdatedAtUtc: bad })], { checkedAtUtc: bad }));
+    assert.deepEqual([view.checkedAt, view.rows[0].lastEdit, view.hasEditTimes], [null, null, false]);
+  }
 });
