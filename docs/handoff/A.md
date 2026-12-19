@@ -1,6 +1,6 @@
 # Member A · Evidence and Jira reads
 
-Branch `feature/evidence` starts at 8a9cff0. A1 and A2 are ready for panel review. The deployed app is unchanged. The old entry still uses `customfield_10046`, `BDS-`, its original filters and its ten-request limit. Only the compatibility classifier runs through that entry locally.
+Integrated locally on `integration/live-panel` from f34e3d7. The native entry reads Forge context, offers a safe retry and mounts ImpactPanel keyed by issue with the real discovery and loading functions. The prototype mapping and direct reads are gone. The loader uses evaluate. Existing tests still exercise the classify compatibility export. No deployment or permission changes.
 
 ## Panel handoff
 
@@ -35,12 +35,17 @@ $tests = Get-ChildItem tests -Recurse -File -Filter '*.test.mjs' | Select-Object
 if (-not $tests) { throw 'No test files found' }
 node --test $tests
 npm run lint
-.\node_modules\.bin\eslint.cmd src/data/*.js src/frontend/classify.js tests/logic/*.mjs
+.\node_modules\.bin\eslint.cmd "src/**/*.{js,jsx}" "tests/**/*.mjs"
+npx -y --package=esbuild@0.25.0 -c "node --test tests/ui/panel.render.mjs tests/logic/entry.render.mjs"
+pwd
+npx -y --package=node@24 --package=@forge/cli@16.2.0 forge lint
 git diff --check origin/main...HEAD
 ```
 
 ## Pending checks
 
-After both PRs merge, use **Member A, integrate** to wire the issue-keyed panel, remove prototype constants and run both suites and Forge lint. Deployment requires separate approval. Compare regressions against `feasibility-pass` and revert the offending squash commit on a rollback branch if needed.
+Integration verification passed locally. All 68 standard tests, eight panel renders and two entry renders passed, as did both ESLint runs and Forge lint. Both entry tests failed on the prototype. The simulated bridge verifies context recovery, no initial Jira reads, a different field and project, and fresh decisions after two refreshes. These checks cannot verify Jira rendering or installation.
+
+After separate authorization, run `pwd` at the app root and `npx -y --package=node@24 --package=@forge/cli@16.2.0 forge deploy --environment development --non-interactive`. B should verify issue switching, draft isolation, keyboard and screen reader operation, and narrow and wide layouts before sign-off. Compare regressions against `feasibility-pass` and revert the offending commit on a rollback branch if needed.
 
 On a test copy, confirm no initial reads, choose between two renamed fields and check a Done bug with three open requests. Expect Awaiting confirmation, Still affected and Information required. Change the affected report from 4.2/No to 5.0/No to 5.0/Yes, rechecking for recurrence then confirmation while Done stays unchanged. Repeat with native versions and another project. Verify 11 requests across two pages, partial denial, parent denial, controlled retry and independent clean-site installation with B. All live checks remain pending.
