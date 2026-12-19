@@ -18,7 +18,7 @@ function project(key) {
   return typeof key === 'string' && /^([A-Z][A-Z0-9_]*)-\d+$/.exec(key)?.[1];
 }
 
-function linkedKeys(fields) {
+export function linkedKeys(fields) {
   const links = fields.issuelinks;
   if (!Array.isArray(links)) throw failure('BAD_DATA');
   const keys = new Set();
@@ -40,7 +40,7 @@ function versions(items, property) {
   }))];
 }
 
-async function readIssue(request, key, query) {
+export async function readIssue(request, key, query) {
   if (!project(key)) throw failure('SETUP');
   let response;
   try {

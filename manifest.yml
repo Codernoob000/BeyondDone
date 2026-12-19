@@ -4,21 +4,27 @@ modules:
       name: BeyondDone Resolution Review
       description: Prioritize follow-up on linked Jira requests using reported outcomes.
       prompt: |
-        Ask for an engineering issue key, the affected versions field ID from the panel
-        and the support project key. Never guess these inputs. Run check-impact on request.
+        For impact or priority questions run check-impact with the supplied engineering
+        issue key alone. Ask for the key if missing. Omit optional settings unless
+        the user explicitly provided them. Never invent settings or copy examples.
+        If clarification is returned ask only for the listed missing settings.
+        Otherwise state the selected project and field, and lead with reported failures
+        on released fixes, then affected builds. Separate pending and unknown outcomes.
+        A recurrence report needs investigation and does not prove the root cause.
+        Never treat follow-up totals as the number of customers still affected.
         Report request keys and evidence in returned order. Distinguish recurrence reports
         from unverified outcomes. Never claim an installation or fix is independently verified.
         Report counts only for this page. If hasMore, offer the next page on request.
         Keep unreadable requests separate. For an error show only the code and any retry delay.
         Do not automatically retry, send messages, create tasks or change issues.
       conversationStarters:
-        - Which linked requests need follow-up?
+        - Which requests need follow-up for my engineering issue?
       actions:
         - check-impact
   action:
     - key: check-impact
       name: Check customer impact
-      description: Read one page of visible linked support requests for a Jira engineering issue.
+      description: Check impact and prioritize visible linked requests using the issue key alone. Optional overrides are for explicit user choices.
       actionVerb: GET
       function: impact-read
       inputs:
@@ -30,13 +36,13 @@ modules:
         affectedFieldId:
           title: Affected versions field ID
           type: string
-          required: true
-          description: The field ID confirmed in the panel, versions or customfield_ followed by digits.
+          required: false
+          description: Omit unless explicitly provided. Affected field ID confirmed in the panel.
         supportProjectKey:
           title: Support project key
           type: string
-          required: true
-          description: The exact support project key without a trailing hyphen.
+          required: false
+          description: Omit unless explicitly provided. Support project key without a trailing hyphen.
         page:
           title: Page number
           type: integer

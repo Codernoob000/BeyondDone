@@ -2,6 +2,51 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkImpact, parseRead } from '../../src/agent/check.js';
 const input = { issueKey: 'DEV-1', affectedFieldId: 'versions', supportProjectKey: 'SUP' };
+test('issue key alone classifies six reports and uses one fresh parent per invocation', async () => {
+  const reports = [['5.0','Awaiting confirmation'],['4.2','No'],['Unknown','Unknown'],
+    ['5.0','Yes'],['5.0','No'],['4.1','No']];
+  let reads = 0;
+  const fetch = path => {
+    reads++;
+    const {key} = parseRead(path);
+    if (key === 'DEV-1') return ok({versions:[{name:'4.1'},{name:'4.2'}],
+      fixVersions:[{name:'5.0',released:true}],
+      issuelinks: reports.map((_,i)=>({type:{name:'Relates'},outwardIssue:{key:'SUP-'+(i+1)}}))});
+    const [version,answer] = reports[Number(key.split('-')[1])-1];
+    const content = ['Customer: SECRET','Installed Software Version: '+version,
+      'Customer Confirmed Resolution: '+answer].map(text=>({type:'paragraph',content:[{type:'text',text}]}));
+    return ok({description:{type:'doc',content}});
+  };
+  const run = () => checkImpact({issueKey:'DEV-1'},fetch);
+  const result = await run();
+  assert.equal(reads,7);
+  assert.equal(result.supportProjectKey,'SUP');
+  assert.equal(result.affectedFieldId,'versions');
+  assert.deepEqual(result.onThisPage,{confirmed:1,unreadable:0,followUp:5});
+  assert.deepEqual(result.rows.map(r=>r.verdict),['RECURRENCE','AFFECTED','AFFECTED','NEEDS_INFO','AWAITING','CONFIRMED']);
+  assert.doesNotMatch(JSON.stringify(result),/SECRET/);
+  reports[4][1]='Yes';
+  assert.equal((await run()).onThisPage.confirmed,2);
+  assert.equal(reads,14);
+});
+test('ambiguous or missing settings stop before reading descriptions',async()=>{
+  for (const projects of [[],['DEV'],['SUP','OPS']]) {
+    let reads=0;
+    const result=await checkImpact({issueKey:'DEV-1'},()=>{
+      reads++;
+      return ok({versions:[],issuelinks:projects.map(p=>({type:{name:'Relates'},inwardIssue:{key:p+'-2'}}))});
+    });
+    assert.deepEqual(result.clarification,['affectedFieldId','supportProjectKey']);
+    assert.equal(reads,1);
+  }
+});
+test('partial inputs ask only for missing choices and preserve controlled errors',async()=>{
+  const key={issueKey:'DEV-1'};
+  assert.deepEqual((await checkImpact({...key,supportProjectKey:'SUP'},request)).clarification,['affectedFieldId']);
+  assert.deepEqual(await checkImpact(key,()=>({status:403})),{error:'DENIED'});
+  assert.deepEqual(await checkImpact(key,()=>({status:429})),{error:'RATE_LIMIT'});
+  assert.equal((await checkImpact({...key,affectedFieldId:'versions'},request)).visibleRequests,11);
+});
 const ok = fields => ({ok:true, json:async () => ({fields})});
 function request(path) {
   const {key} = parseRead(path);
