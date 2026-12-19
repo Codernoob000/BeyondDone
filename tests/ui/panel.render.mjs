@@ -81,7 +81,7 @@ test('the three sample requests show evidence, next step and status as text', as
     for (const value of [row.ticketKey, row.customer, row.evidence, row.nextAction]) assert.ok(text.includes(value), value);
   }
   for (const label of ['Awaiting confirmation', 'Still affected', 'Information required']) assert.ok(text.includes(label));
-  assert.match(text, /Installed version: Unknown/);
+  assert.match(text, /Reported version: Unknown/);
   assert.match(text, /BDE-1 · Done/);
   assert.match(text, /come from customer reports/);
 });

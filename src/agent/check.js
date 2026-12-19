@@ -6,6 +6,7 @@ function projectReport(row, labels) {
   const { ticketKey, verdict, evidence, nextAction } = row;
   const result = { ticketKey, verdict, evidence, nextAction };
   if (verdict === 'UNAVAILABLE') return result;
+  if (row.requestUpdatedAtUtc) result.requestUpdatedAtUtc = row.requestUpdatedAtUtc;
   if (verdict === 'NEEDS_INFO' && evidence !== 'No installed build was reported.') return result;
   const label = labels.find(value => value === row.customer);
   if (label) result.customerLabel = label;
@@ -55,7 +56,7 @@ export async function checkImpact(payload, request, approvedLabels = '') {
     const unreadable = rows.filter(r => r.verdict === 'UNAVAILABLE').length;
     return {
       issueKey: result.issueKey, affectedFieldId, supportProjectKey,
-      checkedAtUtc: new Date().toISOString(),
+      checkedAtUtc: result.checkedAtUtc,
       source: 'Linked Jira request descriptions. Versions and outcomes are reported, not independently verified.',
       page, hasMore: result.hasMore, visibleRequests: result.visibleCount,
       onThisPage: { confirmed, unreadable, followUp: rows.length - confirmed - unreadable },
@@ -71,7 +72,7 @@ export async function checkImpact(payload, request, approvedLabels = '') {
 // Only paths the analysis loader constructs are permitted. Discovery is a
 // separate UI operation. Never use a URL or account ID supplied by the agent.
 export function parseRead(path) {
-  const match = /^\/rest\/api\/3\/issue\/([A-Z][A-Z0-9_]*-\d+)\?fields=(description,status|status,issuelinks,fixVersions,(?:versions|customfield_\d+))$/.exec(path);
+  const match = /^\/rest\/api\/3\/issue\/([A-Z][A-Z0-9_]*-\d+)\?fields=(description,status,updated|status,issuelinks,fixVersions,(?:versions|customfield_\d+))$/.exec(path);
   if (!match) throw new Error('Unexpected read');
   return { key: match[1], fields: match[2] };
 }

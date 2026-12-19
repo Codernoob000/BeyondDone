@@ -2,6 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkImpact, parseRead } from '../../src/agent/check.js';
 const input = { issueKey: 'DEV-1', affectedFieldId: 'versions', supportProjectKey: 'SUP' };
+test('last Jira edit stays separate from the lookup and never changes verdicts', async () => {
+  let updated = '2024-02-29T09:00:00.000+0530';
+  const run = () => checkImpact(input, async path => {
+    const response = request(path);
+    if (!response.ok || parseRead(path).key === input.issueKey) return response;
+    const {fields} = await response.json();
+    return ok({...fields, updated});
+  });
+  const first = await run();
+  assert.equal(first.rows[0].requestUpdatedAtUtc,'2024-02-29T03:30:00.000Z');
+  assert.ok(first.checkedAtUtc > first.rows[0].requestUpdatedAtUtc);
+  assert.equal(first.rows.find(r=>r.verdict==='UNAVAILABLE').requestUpdatedAtUtc,undefined);
+  for (updated of [null, 'SECRET', '2024-02-30T00:00:00Z', '2099-01-01T00:00:00Z']) {
+    const result = await run();
+    assert.ok(result.rows.every(r=>!r.requestUpdatedAtUtc));
+    assert.deepEqual(result.onThisPage,first.onThisPage);
+    assert.deepEqual(result.rows.map(r=>r.verdict),first.rows.map(r=>r.verdict));
+  }
+});
 test('only approved labels and exact numeric builds reach the agent',async()=>{
   const names=['Acme Corporation','Nova Technologies','Orbit Systems','Zenith Retail','Apex Payments','Vertex Solutions'];
   const versions=['5.0','4.2','Unknown','5.0','5.0','4.1'];

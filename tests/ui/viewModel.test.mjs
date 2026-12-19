@@ -68,7 +68,8 @@ test('only well-formed request keys become links', () => {
 test('summary separates confirmed and unreadable requests', () => {
   const summary = summarize(page([row('CONFIRMED'), row('UNAVAILABLE'), row('AFFECTED')]));
   assert.equal(summary.headline, '1 of 2 checked requests needs follow-up');
-  assert.equal(summary.detail, '1 customer confirmed · 1 could not be read');
+  assert.equal(summary.detail, '1 request with customer confirmation · 1 could not be read');
+  assert.equal(summarize(page([row('CONFIRMED'),row('CONFIRMED')])).detail, '2 requests with customer confirmation');
   assert.equal(summarize(page([row('CONFIRMED')])).headline, 'No follow-up needed for the 1 request checked');
   assert.equal(summarize(page([row('UNAVAILABLE')])).headline, 'No requests could be checked');
   // An unfamiliar verdict still needs a person to look at it.

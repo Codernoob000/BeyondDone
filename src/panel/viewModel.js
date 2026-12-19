@@ -31,6 +31,12 @@ const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's');
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
 
+function displayUtc(value) {
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)) ||
+      new Date(value).toISOString() !== value) return null;
+  return value.slice(0, 16).replace('T', ' ') + ' UTC';
+}
+
 export function rowView(row) {
   const verdict = describeVerdict(row.verdict);
   const base = {
@@ -58,6 +64,7 @@ export function rowView(row) {
     customer: text(row.customer) || 'Unknown customer',
     supportStatus: text(row.supportStatus) || 'Unknown',
     installedVersion: text(row.installedVersion) || 'Unknown',
+    lastEdit: displayUtc(row.requestUpdatedAtUtc),
     evidence: text(row.evidence) || 'No evidence was recorded.',
     nextAction: text(row.nextAction) || 'Review this request.'
   };
@@ -80,7 +87,7 @@ export function summarize(result) {
     (followUp === 1 ? ' needs' : ' need') + ' follow-up';
 
   const details = [];
-  if (confirmed) details.push(confirmed + ' customer confirmed');
+  if (confirmed) details.push(plural(confirmed, 'request') + ' with customer confirmation');
   if (unavailable) details.push(unavailable + ' could not be read');
   return { headline, detail: details.join(' · '), followUp, confirmed, unavailable };
 }
@@ -103,6 +110,7 @@ export function pagination(result) {
 export function resultView(result) {
   return {
     issueKey: result.issueKey,
+    checkedAt: displayUtc(result.checkedAtUtc),
     engineeringStatus: text(result.engineeringStatus) || 'Unknown',
     affectedVersions: listOrNone(result.affectedVersions),
     releasedFixes: listOrNone(result.releasedFixes),

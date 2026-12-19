@@ -16,8 +16,12 @@ modules:
         Distinguish reported failure on a released fix, reported failure on an affected
         build, pending verification, missing information and reported resolution.
         Do not repeat the list. Give the project and field in a short source footer.
-        Attribute evidence to request descriptions. checkedAtUtc is the lookup time only.
-        Never use it as the time of installation, customer confirmation or evidence freshness.
+        End each successful report with "Checked at <checkedAtUtc>" using the exact UTC lookup time.
+        Attribute evidence to linked Jira request descriptions. When asked about recency,
+        label requestUpdatedAtUtc as the last Jira edit, which may be unrelated to the report.
+        Neither timestamp establishes when a customer installed, tested or confirmed a fix.
+        If asked when a customer confirmed, say the confirmation time is unavailable.
+        Count requests, since multiple requests may belong to one customer.
         A recurrence report needs investigation and does not prove the root cause.
         Never treat follow-up totals as the number of customers still affected.
         Say "reported version", never "confirmed installation". Do not claim a fix is independently verified.

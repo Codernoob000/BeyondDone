@@ -121,7 +121,8 @@ function Request({ row, draft, controller }) {
       </Inline>
       {!row.isUnavailable && <Stack space="space.050">
         <Fact label="Customer">{row.customer}</Fact>
-        <Fact label="Installed version">{row.installedVersion}</Fact>
+        <Fact label="Reported version">{row.installedVersion}</Fact>
+        {row.lastEdit && <Fact label="Last Jira edit">{row.lastEdit}</Fact>}
         <Fact label="Request status">{row.supportStatus}</Fact>
       </Stack>}
       <Fact label="Evidence">{row.evidence}</Fact>
@@ -147,13 +148,14 @@ function Results({ state, controller, isLocked }) {
       <Fact label="Affected versions">{view.affectedVersions}</Fact>
       <Fact label="Released fix">{view.releasedFixes}</Fact>
       <Fact label="Visible linked requests">{String(view.visibleCount)}</Fact>
+      {view.checkedAt && <Fact label="Checked at">{view.checkedAt}</Fact>}
     </Stack>
     {view.isEmpty
       ? <SectionMessage appearance="information" title="No linked requests found">
         <Text>{'No visible requests in ' + state.config.supportProjectKey +
           ' are linked to this issue with "relates to". Requests you cannot access are not counted.'}</Text>
       </SectionMessage>
-      : <Text size="small">Versions and outcomes come from customer reports in each request. BeyondDone does not verify installations.</Text>}
+      : <Text size="small">Versions and outcomes come from customer reports in Jira request descriptions. BeyondDone does not verify installations. A Jira edit can be unrelated to the customer report.</Text>}
     {view.rows.map(row => <Request
       key={row.ticketKey}
       row={row}
