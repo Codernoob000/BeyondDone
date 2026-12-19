@@ -2,17 +2,17 @@
 
 BeyondDone adds a panel to Jira issues. Open a finished bug, and the panel shows which linked support requests still need follow-up, the evidence for each one and a next step.
 
-This guide starts from an empty Jira site and uses fictional data.
+Use fictional data in a test site. For the shortest walkthrough, complete the installation and **Quick check** below. Sections 2–8 are a separate, optional three-request exercise.
 
 ## Before you start
 
 You need:
 
 - A Jira Cloud site where you are an administrator
-- The BeyondDone installation link from our submission page
+- The BeyondDone installation link provided by the team
 - One project for engineering bugs and one for support requests
 
-Either project can be any Jira project that supports linked issues. The examples use `PAY` for engineering and `SUP` for support. Your keys can be different.
+On an empty site, create a company-managed Jira Software Kanban space for engineering and a separate support space (Jira Service Management General service management, or a second Jira space). Use an account that can create, edit, link and read work in both and manage engineering releases. The examples use `PAY` and `SUP`. Substitute your actual keys throughout. The optional agent check requires access to Rovo.
 
 BeyondDone asks for one permission, `read:jira-work`. It reads Jira as the person viewing the panel, so it shows only what that person can already see. It does not change issues or send messages.
 
@@ -21,6 +21,40 @@ BeyondDone asks for one permission, `read:jira-work`. It reads Jira as the perso
 1. Open the installation link and choose your Jira site.
 2. Review the permission and select the install button.
 3. Check that BeyondDone appears in your site's list of installed apps.
+
+## Quick check — one bug, one request, three outcomes
+
+1. In engineering, open **Releases**. If hidden, use **+** in the space navigation to add Releases. Create versions `4.2` and `5.0`. Mark `5.0` **Released**. A date alone is insufficient.
+2. Create a bug named **Checkout fails after payment authorization**. Set the Jira fields **Affects versions** to `4.2` and **Fix versions** to `5.0`. Mark the bug **Done**. Note its key.
+3. In support, create **Checkout failure at Cedar Market**. Leave it open. Paste these three plain-text lines into its description.
+
+```text
+Customer: Cedar Market
+Installed Software Version: 4.2
+Customer Confirmed Resolution: No
+```
+
+4. On the bug, select **Add linked work item → Add existing → relates to**, choose the support request and confirm the link.
+5. Open **BeyondDone** from the bug's apps menu. Select **Check customer impact**, choose the populated **Affects versions** field (`versions`) and your support key, then **Check requests**. Verify that the panel shows affected version 4.2 and released fix 5.0.
+6. In another tab, edit the support description as shown below. Save each edit and click **Refresh** inside BeyondDone. Leave both Jira statuses unchanged.
+
+| Support description | Expected panel label | Follow-up | Confirmed |
+|---|---|---|---|
+| Original 4.2 and No | Still affected | 1 | 0 |
+| Replace 4.2 with 5.0, keep No | Investigate recurrence | 1 | 0 |
+| Keep 5.0, replace No with Yes | Customer confirmed | 0 | 1 |
+
+Here **No** means the customer explicitly reports continued failure. For an unanswered retest, use **Awaiting confirmation** instead.
+
+### Compare with Rovo
+
+At each stage, open **Ask Rovo → BeyondDone Resolution Review**. Start a new chat and ask “Which requests need follow-up for PAY-1, and why?” Replace PAY-1 with your bug key. Compare the ticket key, outcome and counts with the panel. A reported failure on 5.0 warrants investigation. It does not establish the root cause.
+
+If Rovo asks for settings, provide the exact field ID and project key selected in the panel. Automatic selection assumes a populated native versions field and one external linked project. Check the project in the response. For multiple linked projects or custom fields, specify both settings explicitly.
+
+Rovo uses ticket keys by default. Only operator-approved matching labels appear in the demo, and only supported numeric version strings are passed to the agent. No demo name configuration is needed to test the outcomes. **Checked at** is the lookup time. **Last Jira edit** may refer to an unrelated change. Neither establishes customer confirmation time.
+
+Stop here for the quick check. To run the extended exercise, reuse existing versions and create a separate bug so the counts below stay independent.
 
 ## 2. Create the versions
 
@@ -120,7 +154,7 @@ These changes should never show "Customer confirmed":
 
 ## 8. Try a reply draft
 
-Select the **Draft reply** button on any request. Edit the text, then copy it into the request yourself. BeyondDone does not send or save drafts. Closing the panel discards them.
+Select **Draft reply** on a readable request. Edit the text and copy it to a local note. No message needs to be sent. BeyondDone does not send or save drafts. Closing the panel discards them.
 
 ## If something looks wrong
 
@@ -138,4 +172,4 @@ Select the **Draft reply** button on any request. Edit the text, then copy it in
 - Results rely on what customers reported. BeyondDone does not inspect installations.
 - It counts requests, not customers. Two requests from one customer count as two.
 - It shows ten requests per page.
-- It runs only when you select a button. Settings last until you close the panel.
+- The panel checks on demand. Settings last until you close the panel. Ask the agent for a fresh check after changing a request.

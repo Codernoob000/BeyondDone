@@ -1,6 +1,6 @@
 # Member B · Panel and independent QA
 
-The first panel is merged and running in live Jira. The current work is the redesign on `feature/ui-polish`, based on `integration/live-panel` at 36848e5. B has not yet tested anything in live Jira.
+The first panel is merged and running in live Jira. The current work is the redesign on `feature/ui-polish`, which now includes `feature/demo-readiness` at 3195d57 and targets that branch. The redesign has not run in live Jira yet.
 
 ## UI redesign, 19 December 2026
 
@@ -14,27 +14,40 @@ The first panel is merged and running in live Jira. The current work is the rede
 
 Data, verdicts, request order, the contract and permissions are unchanged.
 
-The branch includes the panel changes from `feature/evidence-quality` at 3d9efbe: "Reported version", "Last Jira edit" and "Checked at". Without those times in the data, the panel leaves the labels out.
+Member A's panel changes are kept: "Reported version", "Last Jira edit", "Checked at" and both notes about what the evidence can and cannot show. When the data has no times, the panel leaves those labels out.
 
-### Merging with `feature/evidence-quality`
-
-Both branches change the panel, so Git reports conflicts in `src/panel/` and `tests/ui/`. Keep the `feature/ui-polish` version of both folders, and Member A's version of everything else. B tested that combination.
+Conflicts with `feature/demo-readiness` were resolved by keeping B's `src/panel/` and `tests/ui/`, and Member A's version of everything else, including `docs/demo/SCRIPT.md`.
 
 ### Checks
 
 | Check | Result |
 |---|---|
-| `feature/ui-polish` | 71 logic and 12 render tests pass |
-| Combined with `feature/evidence-quality` at 3d9efbe | 80 logic and 12 render tests pass |
+| `npm ci` | Pass |
+| Logic tests, including the agent and judge guide | 81 of 81 pass |
+| Render tests | 12 of 12 pass |
 | ESLint on `src` and `tests` | Pass |
 | Local browser preview with Atlassian's components at 280, 320, 500, 700 and 1100 pixels | Nothing overflows |
 
-In the preview, a six-request sample is 1260 pixels high at 700 pixels wide, down from 1512. At 320 pixels wide it is 2090, up from 1824, because it now shows the warning, totals and times. The preview is not live Jira. Real rendering still needs the checks under "Not verified".
+In the preview, a six-request sample is 1260 pixels high at 700 pixels wide, down from 1512. At 320 pixels wide it is 2090, up from 1824, because it now shows the warning, totals and times. The preview is not live Jira.
 
-### Decide before recording the demo
+### Live checks on 19 December 2026
 
-- **Rovo:** the demo script and submission text say decisions do not use an AI model and do not mention the agent. If the agent ships, add it. The rules still make each decision, and the agent reports them.
-- **Test data:** the script starts with Nova on 4.2 and No. Live Nova is now confirmed, so Member A needs to agree to a reset before recording.
+B ran these on the development site, on the build before the redesign. B's account could open BDE-1 but not the BDS project.
+
+| Check | Result |
+|---|---|
+| Opening the issue shows only the start button | Pass |
+| Without access to the support project, the panel shows 0 visible requests, "No linked requests found" and no customer details | Pass |
+| Refresh returns the same result | Pass |
+| Project key `BDS-1` is refused with a clear message | Pass |
+| After results load, Tab moves to Refresh with a visible outline | Pass |
+| Customer results, drafts, recurrence and issue switching | Blocked until B can open BDS |
+
+Lines in the live panel are spaced further apart than in the local preview. Check the redesign's height once it is deployed.
+
+### Check before recording the demo
+
+The demo script gives BDE-1 six linked requests and the native field `versions`. On the development site, B saw the custom field `customfield_10046` on BDE-1. Member A listed Nova as BDS-3 there, but the script says BDS-2. Confirm which site the script describes.
 
 # Earlier work
 

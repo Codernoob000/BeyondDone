@@ -71,7 +71,7 @@ test('entry discovers a portable mapping and refreshes real classifications', as
       const description = { type: 'doc', version: 1, content: lines.map(text =>
         ({ type: 'paragraph', content: [{ type: 'text', text }] })) };
       return { ok: true, status: 200, json: async () => path.includes('/HELP-9?')
-        ? { fields: { status: { name: 'Open' }, description } } : parent };
+        ? { fields: { status: { name: 'Open' }, description, updated: build === '4.2' ? '2024-02-01T10:30:00.000+0530' : null } } : parent };
     }
   });
   assert.deepEqual(paths, []);
@@ -79,15 +79,18 @@ test('entry discovers a portable mapping and refreshes real classifications', as
   assert.deepEqual(paths, ['/rest/api/3/issue/DEV-17?fields=*all&expand=names,schema']);
   await panel.click('Check requests');
   assert.match(panel.text(), /Still affected/);
+  assert.match(panel.text(), /Checked at/);
+  assert.match(panel.text(), /2024-02-01 05:00 UTC/);
   build = '5.0';
   await panel.click('Refresh');
   assert.match(panel.text(), /Investigate recurrence/);
+  assert.doesNotMatch(panel.text(), /Last Jira edit/);
   answer = 'Yes';
   await panel.click('Refresh');
   assert.match(panel.text(), /Customer confirmed/);
   assert.match(panel.text(), /DEV-17 · Done/);
   assert.deepEqual(paths.slice(1), Array(3).fill([
     '/rest/api/3/issue/DEV-17?fields=status,issuelinks,fixVersions,customfield_789',
-    '/rest/api/3/issue/HELP-9?fields=description,status'
+    '/rest/api/3/issue/HELP-9?fields=description,status,updated'
   ]).flat());
 });
