@@ -203,8 +203,12 @@ export const MANUAL = '__manual__';
 
 export function cleanChoices(discovered) {
   const usable = (items, key) => (Array.isArray(items) ? items : []).filter(item => text(item?.[key]));
+  const fields = usable(discovered?.fields, 'id').map(item => ({ value: item.id, label: text(item.label) || item.id }));
+  // Jira can list unrelated fields, such as "Flagged", before its own versions
+  // field. Show that field first. The viewer still has to choose it.
+  const isVersions = field => field.value === 'versions';
   return {
-    fields: usable(discovered?.fields, 'id').map(item => ({ value: item.id, label: text(item.label) || item.id })),
+    fields: [...fields.filter(isVersions), ...fields.filter(field => !isVersions(field))],
     projects: usable(discovered?.projects, 'key').map(item => ({ value: item.key, label: text(item.label) || item.key }))
   };
 }
