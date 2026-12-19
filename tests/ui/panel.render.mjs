@@ -184,3 +184,37 @@ test('results without times show no empty time labels', async () => {
   const panel = await openResults();
   assert.doesNotMatch(panel.text(), /Checked at|Last Jira edit|null|undefined|false/);
 });
+
+test('text avoids the extra spacing and size that Jira adds', async () => {
+  const result = { ...fixture, page: 0, visibleCount: 11, hasMore: true, checkedAtUtc: '2024-02-01T05:00:00.000Z',
+    rows: Array.from({ length: 10 }, (_, index) => ({
+      ...fixture.rows[index % 3], verdict: index ? fixture.rows[index % 3].verdict : 'RECURRENCE',
+      ticketKey: 'BDS-' + (index + 1), requestUpdatedAtUtc: '2024-02-01T05:00:00.000Z'
+    })) };
+  const fail = code => async () => { throw Object.assign(new Error(), { code }); };
+  const panels = [
+    await openResults({ loadImpact: async () => result }),
+    await openResults({ loadImpact: async () => ({ ...fixture, rows: [], visibleCount: 0 }) }),
+    await openResults({ loadImpact: fail('NETWORK') })
+  ];
+  const discovery = await open({ discoverConfig: fail('NETWORK') });
+  await discovery.click('Check customer impact');
+  panels.push(discovery);
+
+  let checked = 0;
+  const visit = node => {
+    (node.children ?? []).forEach((child, index) => {
+      if (typeof child === 'string') return;
+      if (child.type === 'Text') {
+        checked++;
+        // Jira adds a top margin to a paragraph that is not the first item.
+        assert.equal(index, 0, 'Text is not first in its ' + node.type + ': ' + JSON.stringify(child.children));
+        // Strong ignores the small size of the text around it.
+        if (child.props.size === 'small') assert.ok(!(child.children ?? []).some(item => item.type === 'Strong'));
+      }
+      visit(child);
+    });
+  };
+  panels.forEach(panel => visit(panel.tree.toJSON()));
+  assert.ok(checked > 50);
+});

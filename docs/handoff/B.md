@@ -1,6 +1,42 @@
 # Member B · Panel and independent QA
 
-The first panel is merged and running in live Jira. The current work is the redesign on `feature/ui-polish`, which now includes `feature/demo-readiness` at 3195d57 and targets that branch. The redesign has not run in live Jira yet.
+The panel redesign is merged into `feature/demo-readiness` at ad965b0 and running in live Jira. The current work is `feature/ui-refinement`, four layout fixes that target the same branch. The fixes have not run in live Jira yet.
+
+## UI refinement, 19 December 2026
+
+Member A approved these four changes after the redesign was seen in live Jira.
+
+| Seen in live Jira | Change |
+|---|---|
+| "Engineering issue" sat higher than the other facts | All facts share one line |
+| Extra space between lines in the cards | Spacing now comes only from the panel's own layout |
+| Version numbers were larger than the text around them | "Reported version" uses one small size, in semibold |
+| "Flagged" was listed before "Affects versions" | The native `versions` field is listed first. With several candidates, nothing is preselected |
+
+The first two had one cause. Jira adds a top margin to every paragraph that is not the first item in its container. Each `Text` that can follow another item now sits in its own `Box`. Adding that margin to the local preview reproduced the live layout.
+
+Verdicts, request order, evidence times, reported versions, recurrence warnings, the contract and permissions are unchanged.
+
+| Check | Result |
+|---|---|
+| Logic tests | 82 of 82 pass |
+| Render tests | 13 of 13 pass |
+| ESLint on `src` and `tests` | Pass |
+| The two new tests on the previous panel code | Both fail, as intended |
+| Local preview at 320, 500, 700 and 900 pixels | Nothing overflows |
+| Height of the six-request sample in that preview | 1433 to 1244 pixels at 700 wide, 2276 to 2180 at 320 wide |
+
+### Live checks on the current development site
+
+B ran these on the merged redesign, before the four fixes. B's account can open both projects there.
+
+| Check | Result |
+|---|---|
+| `versions` and `BDS` on BDE-1 show "4 of 6 checked requests need follow-up" | Pass |
+| All six requests show the expected status | Pass |
+| BDS-5 shows the recurrence warning and a red border | Pass |
+| Drafts, a draft surviving Refresh, Refresh and issue switching | Not run yet |
+| Narrow width, dark theme and full keyboard use | Not run yet |
 
 ## UI redesign, 19 December 2026
 
@@ -30,9 +66,9 @@ Conflicts with `feature/demo-readiness` were resolved by keeping B's `src/panel/
 
 In the preview, a six-request sample is 1260 pixels high at 700 pixels wide, down from 1512. At 320 pixels wide it is 2090, up from 1824, because it now shows the warning, totals and times. The preview is not live Jira.
 
-### Live checks on 19 December 2026
+### Live checks on the first development site
 
-B ran these on the development site, on the build before the redesign. B's account could open BDE-1 but not the BDS project.
+B ran these on 19 December 2026 on an earlier development site that is no longer used, on the build before the redesign. B's account could open BDE-1 but not the BDS project.
 
 | Check | Result |
 |---|---|
@@ -41,13 +77,7 @@ B ran these on the development site, on the build before the redesign. B's accou
 | Refresh returns the same result | Pass |
 | Project key `BDS-1` is refused with a clear message | Pass |
 | After results load, Tab moves to Refresh with a visible outline | Pass |
-| Customer results, drafts, recurrence and issue switching | Blocked until B can open BDS |
-
-Lines in the live panel are spaced further apart than in the local preview. Check the redesign's height once it is deployed.
-
-### Check before recording the demo
-
-The demo script gives BDE-1 six linked requests and the native field `versions`. On the development site, B saw the custom field `customfield_10046` on BDE-1. Member A listed Nova as BDS-3 there, but the script says BDS-2. Confirm which site the script describes.
+| Customer results, drafts, recurrence and issue switching | Not possible there. See the current site above |
 
 # Earlier work
 

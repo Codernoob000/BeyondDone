@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { createDraft } from '../../src/panel/drafts.js';
 import {
-  MANUAL, describeError, describeVerdict, initialChoice, isValidResult, pagination,
+  MANUAL, cleanChoices, describeError, describeVerdict, initialChoice, isValidResult, pagination,
   resultView, rowView, selectOptions, summarize, validateSettings
 } from '../../src/panel/viewModel.js';
 
@@ -234,4 +234,18 @@ test('times are optional and shown only when valid', () => {
     const view = resultView(page([row('REVIEW', { requestUpdatedAtUtc: bad })], { checkedAtUtc: bad }));
     assert.deepEqual([view.checkedAt, view.rows[0].lastEdit, view.hasEditTimes], [null, null, false]);
   }
+});
+
+test('the Jira versions field is listed first but never chosen for the viewer', () => {
+  const field = (id, label) => ({ id, label });
+  const { fields } = cleanChoices({ fields: [
+    field('customfield_10021', 'Flagged'), field('versions', 'Affects versions'), field('customfield_10096', 'Content types')
+  ] });
+  assert.deepEqual(fields.map(item => item.value), ['versions', 'customfield_10021', 'customfield_10096']);
+  assert.equal(initialChoice(fields).choice, null);
+  // A choice the viewer already made is kept, wherever it is in the list.
+  assert.equal(initialChoice(fields, 'customfield_10096').choice, 'customfield_10096');
+
+  const custom = cleanChoices({ fields: [field('customfield_2', 'B'), field('customfield_1', 'A')] }).fields;
+  assert.deepEqual(custom.map(item => item.value), ['customfield_2', 'customfield_1']);
 });

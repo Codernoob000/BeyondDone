@@ -36,9 +36,16 @@ const nextStepStyle = xcss({
   paddingInline: 'space.100'
 });
 
+// Jira adds a top margin to every paragraph that is not the first item in its
+// container. That misaligns text in a row and adds gaps between lines. Giving
+// each paragraph its own Box leaves Stack and Inline in control of the spacing.
+function Line({ children, ...textProps }) {
+  return <Box><Text {...textProps}>{children}</Text></Box>;
+}
+
 // One labeled fact. Wrapping text keeps it readable in a narrow panel.
 function Fact({ label, children }) {
-  return <Text><Strong>{label}:</Strong> {children}</Text>;
+  return <Line><Strong>{label}:</Strong> {children}</Line>;
 }
 
 // A list of discovered choices, plus a text box for manual entry.
@@ -139,16 +146,18 @@ function Request({ row, draft, controller }) {
       <Stack space="space.050">
         {/* In a narrow panel the status moves below the customer name. */}
         <Inline space="space.100" rowSpace="space.050" alignBlock="center" spread="space-between" shouldWrap>
-          <Text weight="semibold">
+          <Line weight="semibold">
             <RequestLink row={row} />{!row.isUnavailable && ' · ' + row.customer}
-          </Text>
+          </Line>
           <Lozenge appearance={row.appearance} maxWidth="100%">{row.label}</Lozenge>
         </Inline>
-        {!row.isUnavailable && <Text size="small" color="color.text.subtle">
-          Reported version: <Strong>{row.installedVersion}</Strong>
-          {' · Request status: ' + row.supportStatus}
-          {row.lastEdit && ' · Last Jira edit: ' + row.lastEdit}
-        </Text>}
+        {/* Strong always uses the normal text size, so small text sets a weight instead. */}
+        {!row.isUnavailable && <Inline space="space.100" rowSpace="space.025" alignBlock="center" shouldWrap>
+          <Line size="small" weight="semibold">{'Reported version: ' + row.installedVersion}</Line>
+          <Line size="small" color="color.text.subtle">
+            {'Request status: ' + row.supportStatus + (row.lastEdit ? ' · Last Jira edit: ' + row.lastEdit : '')}
+          </Line>
+        </Inline>}
       </Stack>
       <Fact label="Evidence">{row.evidence}</Fact>
       <Box xcss={nextStepStyle}>
@@ -181,11 +190,11 @@ function Summary({ view }) {
         <Fact label="Released fix">{view.releasedFixes}</Fact>
         <Fact label="Visible linked requests">{String(view.visibleCount)}</Fact>
       </Inline>
-      <Text size="small" color="color.text.subtle">
+      <Line size="small" color="color.text.subtle">
         {!view.isEmpty && 'Versions and outcomes come from customer reports in Jira request descriptions. BeyondDone does not verify installations. '}
         {view.hasEditTimes && 'A Jira edit can be unrelated to the customer report. '}
         {view.checkedAt && 'Checked at ' + view.checkedAt + '.'}
-      </Text>
+      </Line>
     </Stack>
   </Box>;
 }
@@ -224,7 +233,7 @@ function Results({ state, controller, isLocked }) {
       />)}
     </Stack>}
     {pages.isNeeded && <Inline space="space.100" rowSpace="space.050" alignBlock="center" spread="space-between" shouldWrap>
-      <Text>{pages.range}</Text>
+      <Line>{pages.range}</Line>
       <Inline space="space.100" shouldWrap>
         <Button spacing="compact" isDisabled={isLocked || pages.previousPage === null} onClick={() => controller.loadPage(pages.previousPage)}>Previous page</Button>
         <Button spacing="compact" isDisabled={isLocked || pages.nextPage === null} onClick={() => controller.loadPage(pages.nextPage)}>Next page</Button>
@@ -253,7 +262,7 @@ function Panel({ issueKey, discoverConfig, loadImpact }) {
     {error && <SectionMessage appearance={error.code === 'RATE_LIMIT' ? 'warning' : 'error'} title={error.title}>
       <Stack space="space.100">
         <Text>{error.message}</Text>
-        {state.screen === 'settings' && error.code !== 'SETUP' && <Text>You can also enter the settings yourself below.</Text>}
+        {state.screen === 'settings' && error.code !== 'SETUP' && <Line>You can also enter the settings yourself below.</Line>}
         {/* A settings error needs an edit first, so a plain retry would not help. */}
         {error.code !== 'SETUP' && <Inline>
           <Button isDisabled={isLocked} onClick={controller.retry}>{state.isWaiting ? 'Waiting to retry' : 'Try again'}</Button>
@@ -262,7 +271,7 @@ function Panel({ issueKey, discoverConfig, loadImpact }) {
     </SectionMessage>}
     {state.busy && <Inline space="space.100" alignBlock="center">
       <Spinner size="small" label="Loading" />
-      <Text>{state.busy === 'settings' ? 'Finding fields and projects…' : 'Checking linked requests…'}</Text>
+      <Line>{state.busy === 'settings' ? 'Finding fields and projects…' : 'Checking linked requests…'}</Line>
     </Inline>}
     {state.screen === 'settings' && <Settings state={state} controller={controller} isLocked={isLocked} />}
     {state.screen === 'results' && state.result && <Results state={state} controller={controller} isLocked={isLocked} />}
