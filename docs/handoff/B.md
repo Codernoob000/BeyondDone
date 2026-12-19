@@ -1,6 +1,42 @@
 # Member B · Panel and independent QA
 
-Branch `feature/panel`, based on 8a9cff0. B1 and B2 are ready for review. Nothing has been checked in a live Jira site yet. The entry point, data layer, manifest and package files are unchanged.
+The first panel is merged and running in live Jira. The current work is the redesign on `feature/ui-polish`, based on `integration/live-panel` at 36848e5. B has not yet tested anything in live Jira.
+
+## UI redesign, 19 December 2026
+
+| Area | Change |
+|---|---|
+| Summary | One box with the follow-up count, a total per status in order of urgency, and the release facts |
+| Recurrence | A warning above the list names each request, and its card has a red border |
+| Cards | Request, customer and status share the first line. Version, status and last edit share the second |
+| Next step | Highlighted, with the draft button beside it |
+| Fix | `border.radius` is not a token in this UI Kit version, so `radius.medium` replaces it |
+
+Data, verdicts, request order, the contract and permissions are unchanged.
+
+The branch includes the panel changes from `feature/evidence-quality` at 3d9efbe: "Reported version", "Last Jira edit" and "Checked at". Without those times in the data, the panel leaves the labels out.
+
+### Merging with `feature/evidence-quality`
+
+Both branches change the panel, so Git reports conflicts in `src/panel/` and `tests/ui/`. Keep the `feature/ui-polish` version of both folders, and Member A's version of everything else. B tested that combination.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `feature/ui-polish` | 71 logic and 12 render tests pass |
+| Combined with `feature/evidence-quality` at 3d9efbe | 80 logic and 12 render tests pass |
+| ESLint on `src` and `tests` | Pass |
+| Local browser preview with Atlassian's components at 280, 320, 500, 700 and 1100 pixels | Nothing overflows |
+
+In the preview, a six-request sample is 1260 pixels high at 700 pixels wide, down from 1512. At 320 pixels wide it is 2090, up from 1824, because it now shows the warning, totals and times. The preview is not live Jira. Real rendering still needs the checks under "Not verified".
+
+### Decide before recording the demo
+
+- **Rovo:** the demo script and submission text say decisions do not use an AI model and do not mention the agent. If the agent ships, add it. The rules still make each decision, and the agent reports them.
+- **Test data:** the script starts with Nova on 4.2 and No. Live Nova is now confirmed, so Member A needs to agree to a reset before recording.
+
+# Earlier work
 
 ## Open items for Member A
 

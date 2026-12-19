@@ -18,7 +18,7 @@ Target length is 3 minutes. The limit is 5.
 | 0:15 | The three linked requests | "Jira shows that the requests are linked. To learn where each customer stands, a support lead has to open them one by one." |
 | 0:25 | Select **Check customer impact**, confirm the settings, select **Check requests** | "BeyondDone runs inside the issue. I confirm which field lists affected versions and which project holds support requests. Nothing is tied to our site." |
 | 0:45 | The three results | "One closed bug, three different situations. Acme has the fix but hasn't confirmed it. Nova is still on an affected version. Orbit never told us its version, so the panel asks for it instead of guessing." |
-| 1:10 | Change Nova to 5.0 and No, then **Refresh** | "Nova upgrades, but the problem is still there. The bug is still Done. The result is now Investigate recurrence." |
+| 1:10 | Change Nova to 5.0 and No, then **Refresh** | "Nova upgrades, but the problem is still there. The bug is still Done, and the panel now warns that a released fix may not have worked for this customer." |
 | 1:35 | Change Nova to 5.0 and Yes, then **Refresh** | "Nova confirms it works. Only now does the panel say Customer confirmed." |
 | 1:55 | Add a second line, `Installed Software Version: 4.2`, then **Refresh** | "What if the request contradicts itself? The panel stops trusting it and asks for information." |
 | 2:15 | Open the draft reply for Orbit and edit one line | "Each request has a next step and a reply to start from. I review it and copy it myself. Nothing is sent automatically." |
