@@ -81,7 +81,7 @@ test('the three sample requests show evidence, next step and status as text', as
     for (const value of [row.ticketKey, row.customer, row.evidence, row.nextAction]) assert.ok(text.includes(value), value);
   }
   for (const label of ['Awaiting confirmation', 'Still affected', 'Information required']) assert.ok(text.includes(label));
-  assert.match(text, /Installed version: Unknown/);
+  assert.match(text, /Reported version: Unknown/);
   assert.match(text, /BDE-1 · Done/);
   assert.match(text, /come from customer reports/);
 });
@@ -161,4 +161,60 @@ test('eleven requests offer working next and previous buttons', async () => {
   assert.equal(panel.button('Next page').props.isDisabled, true);
   await panel.click('Previous page');
   assert.match(panel.text(), /Requests 1–10 of 11/);
+});
+
+test('a recurrence adds a warning above the list, and other results do not', async () => {
+  const usual = await openResults();
+  assert.equal(usual.find('SectionMessage').length, 0);
+
+  const rows = structuredClone(fixture.rows);
+  rows[1].verdict = 'RECURRENCE';
+  const one = await openResults({ loadImpact: async () => ({ ...fixture, rows }) });
+  const [warning] = one.find('SectionMessage');
+  assert.equal(warning.props.title, 'Problem reported again on a released fix');
+  assert.match(one.text(), /BDS-3 reports that the problem continues/);
+  assert.ok(one.text().indexOf('BDS-3 reports') < one.text().indexOf('Acme Corporation'));
+
+  const many = Array.from({ length: 10 }, (_, index) => ({ ...rows[1], ticketKey: 'BDS-' + (index + 1) }));
+  const partial = await openResults({ loadImpact: async () => ({ ...fixture, rows: many, visibleCount: 11, hasMore: true }) });
+  assert.match(partial.text(), /BDS-1, BDS-2, .*BDS-10 report that .* on this page/);
+});
+
+test('results without times show no empty time labels', async () => {
+  const panel = await openResults();
+  assert.doesNotMatch(panel.text(), /Checked at|Last Jira edit|null|undefined|false/);
+});
+
+test('text avoids the extra spacing and size that Jira adds', async () => {
+  const result = { ...fixture, page: 0, visibleCount: 11, hasMore: true, checkedAtUtc: '2024-02-01T05:00:00.000Z',
+    rows: Array.from({ length: 10 }, (_, index) => ({
+      ...fixture.rows[index % 3], verdict: index ? fixture.rows[index % 3].verdict : 'RECURRENCE',
+      ticketKey: 'BDS-' + (index + 1), requestUpdatedAtUtc: '2024-02-01T05:00:00.000Z'
+    })) };
+  const fail = code => async () => { throw Object.assign(new Error(), { code }); };
+  const panels = [
+    await openResults({ loadImpact: async () => result }),
+    await openResults({ loadImpact: async () => ({ ...fixture, rows: [], visibleCount: 0 }) }),
+    await openResults({ loadImpact: fail('NETWORK') })
+  ];
+  const discovery = await open({ discoverConfig: fail('NETWORK') });
+  await discovery.click('Check customer impact');
+  panels.push(discovery);
+
+  let checked = 0;
+  const visit = node => {
+    (node.children ?? []).forEach((child, index) => {
+      if (typeof child === 'string') return;
+      if (child.type === 'Text') {
+        checked++;
+        // Jira adds a top margin to a paragraph that is not the first item.
+        assert.equal(index, 0, 'Text is not first in its ' + node.type + ': ' + JSON.stringify(child.children));
+        // Strong ignores the small size of the text around it.
+        if (child.props.size === 'small') assert.ok(!(child.children ?? []).some(item => item.type === 'Strong'));
+      }
+      visit(child);
+    });
+  };
+  panels.forEach(panel => visit(panel.tree.toJSON()));
+  assert.ok(checked > 50);
 });

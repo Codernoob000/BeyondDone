@@ -60,7 +60,7 @@ for (const count of [0, 1, 10, 11]) {
       assert.equal(result.page, page);
       assert.equal(result.hasMore, count > 10 && page === 0);
       assert.deepEqual(result.rows.map(row => row.ticketKey), keys);
-      assert.deepEqual(paths, [parentPath, ...keys.map(key => root + key + '?fields=description,status')]);
+      assert.deepEqual(paths, [parentPath, ...keys.map(key => root + key + '?fields=description,status,updated')]);
       assert.equal(peak, Math.min(3, count));
       assert.ok(result.rows.every(row => row.customer === 'Example' && row.verdict === 'AWAITING'));
     }

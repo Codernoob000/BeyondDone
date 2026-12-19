@@ -1,6 +1,85 @@
 # Member B · Panel and independent QA
 
-Branch `feature/panel`, based on 8a9cff0. B1 and B2 are ready for review. Nothing has been checked in a live Jira site yet. The entry point, data layer, manifest and package files are unchanged.
+The panel redesign is merged into `feature/demo-readiness` at ad965b0 and running in live Jira. The current work is `feature/ui-refinement`, four layout fixes that target the same branch. The fixes have not run in live Jira yet.
+
+## UI refinement, 19 December 2026
+
+Member A approved these four changes after the redesign was seen in live Jira.
+
+| Seen in live Jira | Change |
+|---|---|
+| "Engineering issue" sat higher than the other facts | All facts share one line |
+| Extra space between lines in the cards | Spacing now comes only from the panel's own layout |
+| Version numbers were larger than the text around them | "Reported version" uses one small size, in semibold |
+| "Flagged" was listed before "Affects versions" | The native `versions` field is listed first. With several candidates, nothing is preselected |
+
+The first two had one cause. Jira adds a top margin to every paragraph that is not the first item in its container. Each `Text` that can follow another item now sits in its own `Box`. Adding that margin to the local preview reproduced the live layout.
+
+Verdicts, request order, evidence times, reported versions, recurrence warnings, the contract and permissions are unchanged.
+
+| Check | Result |
+|---|---|
+| Logic tests | 82 of 82 pass |
+| Render tests | 13 of 13 pass |
+| ESLint on `src` and `tests` | Pass |
+| The two new tests on the previous panel code | Both fail, as intended |
+| Local preview at 320, 500, 700 and 900 pixels | Nothing overflows |
+| Height of the six-request sample in that preview | 1433 to 1244 pixels at 700 wide, 2276 to 2180 at 320 wide |
+
+### Live checks on the current development site
+
+B ran these on the merged redesign, before the four fixes. B's account can open both projects there.
+
+| Check | Result |
+|---|---|
+| `versions` and `BDS` on BDE-1 show "4 of 6 checked requests need follow-up" | Pass |
+| All six requests show the expected status | Pass |
+| BDS-5 shows the recurrence warning and a red border | Pass |
+| Drafts, a draft surviving Refresh, Refresh and issue switching | Not run yet |
+| Narrow width, dark theme and full keyboard use | Not run yet |
+
+## UI redesign, 19 December 2026
+
+| Area | Change |
+|---|---|
+| Summary | One box with the follow-up count, a total per status in order of urgency, and the release facts |
+| Recurrence | A warning above the list names each request, and its card has a red border |
+| Cards | Request, customer and status share the first line. Version, status and last edit share the second |
+| Next step | Highlighted, with the draft button beside it |
+| Fix | `border.radius` is not a token in this UI Kit version, so `radius.medium` replaces it |
+
+Data, verdicts, request order, the contract and permissions are unchanged.
+
+Member A's panel changes are kept: "Reported version", "Last Jira edit", "Checked at" and both notes about what the evidence can and cannot show. When the data has no times, the panel leaves those labels out.
+
+Conflicts with `feature/demo-readiness` were resolved by keeping B's `src/panel/` and `tests/ui/`, and Member A's version of everything else, including `docs/demo/SCRIPT.md`.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `npm ci` | Pass |
+| Logic tests, including the agent and judge guide | 81 of 81 pass |
+| Render tests | 12 of 12 pass |
+| ESLint on `src` and `tests` | Pass |
+| Local browser preview with Atlassian's components at 280, 320, 500, 700 and 1100 pixels | Nothing overflows |
+
+In the preview, a six-request sample is 1260 pixels high at 700 pixels wide, down from 1512. At 320 pixels wide it is 2090, up from 1824, because it now shows the warning, totals and times. The preview is not live Jira.
+
+### Live checks on the first development site
+
+B ran these on 19 December 2026 on an earlier development site that is no longer used, on the build before the redesign. B's account could open BDE-1 but not the BDS project.
+
+| Check | Result |
+|---|---|
+| Opening the issue shows only the start button | Pass |
+| Without access to the support project, the panel shows 0 visible requests, "No linked requests found" and no customer details | Pass |
+| Refresh returns the same result | Pass |
+| Project key `BDS-1` is refused with a clear message | Pass |
+| After results load, Tab moves to Refresh with a visible outline | Pass |
+| Customer results, drafts, recurrence and issue switching | Not possible there. See the current site above |
+
+# Earlier work
 
 ## Open items for Member A
 

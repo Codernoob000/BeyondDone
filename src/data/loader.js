@@ -1,5 +1,7 @@
 import { evaluate } from '../frontend/classify.js';
 
+export const PAGE_SIZE = 10;
+
 const messages = {
   SETUP: 'Check the affected field and support project.',
   DENIED: 'The issue is unavailable or access was denied.',
@@ -18,7 +20,7 @@ function project(key) {
   return typeof key === 'string' && /^([A-Z][A-Z0-9_]*)-\d+$/.exec(key)?.[1];
 }
 
-function linkedKeys(fields) {
+export function linkedKeys(fields) {
   const links = fields.issuelinks;
   if (!Array.isArray(links)) throw failure('BAD_DATA');
   const keys = new Set();
@@ -40,7 +42,7 @@ function versions(items, property) {
   }))];
 }
 
-async function readIssue(request, key, query) {
+export async function readIssue(request, key, query) {
   if (!project(key)) throw failure('SETUP');
   let response;
   try {
@@ -98,6 +100,18 @@ async function readPage(keys, read) {
   return rows;
 }
 
+// Jira's updated field describes any edit to the request, including workflow changes.
+export function requestTime(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)$/.exec(value);
+  if (!match) return null;
+  const day = new Date(match[1]);
+  const time = new Date(value);
+  if (!Number.isFinite(+day) || day.toISOString().slice(0, 10) !== match[1] ||
+      !Number.isFinite(+time) || +time > Date.now()) return null;
+  return time.toISOString();
+}
+
 export function createLoader(request) {
   async function discoverConfig(issueKey) {
     // Jira supplies field names and schemas on expansion. Inspect only fields
@@ -128,18 +142,19 @@ export function createLoader(request) {
     const releasedFixes = versions(fields.fixVersions.filter(v =>
       v?.released === true && (v.archived === false || v.archived === undefined)), 'name');
     const keys = linkedKeys(fields).filter(key => project(key) === support);
-    const start = page * 10;
-    const rows = await readPage(keys.slice(start, start + 10), async ticketKey => {
-      const { fields: ticket } = await readIssue(request, ticketKey, 'description,status');
+    const start = page * PAGE_SIZE;
+    const rows = await readPage(keys.slice(start, start + PAGE_SIZE), async ticketKey => {
+      const { fields: ticket } = await readIssue(request, ticketKey, 'description,status,updated');
       return {
         ticketKey, supportStatus: trim(ticket.status?.name) || null,
+          requestUpdatedAtUtc: requestTime(ticket.updated),
         ...evaluate(ticket.description, affectedVersions, releasedFixes)
       };
     });
     return {
-      issueKey, engineeringStatus: trim(fields.status?.name) || null,
+      issueKey, checkedAtUtc: new Date().toISOString(), engineeringStatus: trim(fields.status?.name) || null,
       affectedVersions, releasedFixes, visibleCount: keys.length, page,
-      hasMore: start + 10 < keys.length, rows
+      hasMore: start + PAGE_SIZE < keys.length, rows
     };
   }
   return { discoverConfig, loadImpact };
