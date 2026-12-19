@@ -1,4 +1,4 @@
-import { createLoader, linkedKeys, readIssue } from '../data/loader.js';
+import { PAGE_SIZE, createLoader, linkedKeys, readIssue } from '../data/loader.js';
 
 // Only operator-approved display labels and numeric release identifiers may
 // accompany the controlled evidence. Never accept approval from a tool input.
@@ -48,6 +48,12 @@ export async function checkImpact(payload, request, approvedLabels = '') {
       read = path => path === parentPath ? { ok: true, json: async () => issue } : request(path);
     }
     const result = await createLoader(read).loadImpact(issueKey, { affectedFieldId, supportProjectKey }, page - 1);
+    // The first page is a valid empty result when there are no visible links.
+    // Later pages can disappear if links or viewer permissions change.
+    const availablePages = Math.ceil(result.visibleCount / PAGE_SIZE);
+    if (page > 1 && page > availablePages) {
+      return { error: 'PAGE_OUT_OF_RANGE', requestedPage: page, availablePages };
+    }
     const labels = approvedLabels.split(',').map(s => s.trim())
       .filter(s => /^[\p{L}\p{N}][\p{L}\p{N} &.'-]{0,63}$/u.test(s));
     const rows = result.rows.map(row => projectReport(row, labels));

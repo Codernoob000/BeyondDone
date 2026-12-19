@@ -1,5 +1,7 @@
 import { evaluate } from '../frontend/classify.js';
 
+export const PAGE_SIZE = 10;
+
 const messages = {
   SETUP: 'Check the affected field and support project.',
   DENIED: 'The issue is unavailable or access was denied.',
@@ -140,8 +142,8 @@ export function createLoader(request) {
     const releasedFixes = versions(fields.fixVersions.filter(v =>
       v?.released === true && (v.archived === false || v.archived === undefined)), 'name');
     const keys = linkedKeys(fields).filter(key => project(key) === support);
-    const start = page * 10;
-    const rows = await readPage(keys.slice(start, start + 10), async ticketKey => {
+    const start = page * PAGE_SIZE;
+    const rows = await readPage(keys.slice(start, start + PAGE_SIZE), async ticketKey => {
       const { fields: ticket } = await readIssue(request, ticketKey, 'description,status,updated');
       return {
         ticketKey, supportStatus: trim(ticket.status?.name) || null,
@@ -152,7 +154,7 @@ export function createLoader(request) {
     return {
       issueKey, checkedAtUtc: new Date().toISOString(), engineeringStatus: trim(fields.status?.name) || null,
       affectedVersions, releasedFixes, visibleCount: keys.length, page,
-      hasMore: start + 10 < keys.length, rows
+      hasMore: start + PAGE_SIZE < keys.length, rows
     };
   }
   return { discoverConfig, loadImpact };
