@@ -150,3 +150,35 @@ test('permission and rate-limit failures return only controlled errors',async()=
   assert.deepEqual(await checkImpact(input,()=>({status:429,headers:{get:()=> '23'}})),{error:'RATE_LIMIT',retryAfterSeconds:23});
   assert.deepEqual(await checkImpact(input,()=>{throw new Error('SECRET');}),{error:'NETWORK'});
 });
+
+for (const [count, page, availablePages] of [[0,2,0], [1,2,1], [10,2,1], [11,3,2]]) {
+  test('unavailable page ' + page + ' with ' + count + ' visible links has no verdict totals', async () => {
+    const reads = [];
+    const result = await checkImpact({ ...input, page }, async path => {
+      reads.push(parseRead(path).key);
+      const { fields } = await request(path).json();
+      return ok({ ...fields, issuelinks: fields.issuelinks.slice(0, count) });
+    });
+    assert.deepEqual(reads, [input.issueKey]);
+    assert.deepEqual(result, { error: 'PAGE_OUT_OF_RANGE', requestedPage: page, availablePages });
+  });
+}
+
+test('page one with no visible links is a valid empty report', async () => {
+  const result = await checkImpact(input, () => ok({ versions: [], fixVersions: [], issuelinks: [] }));
+  assert.equal(result.visibleRequests, 0);
+  assert.deepEqual(result.rows, []);
+  assert.equal(result.hasMore, false);
+});
+
+test('automatic discovery detects a missing page without rereading the parent', async () => {
+  let reads = 0;
+  const result = await checkImpact({ issueKey: input.issueKey, page: 2 }, () => {
+    reads++;
+    return ok({ versions: [{ name: '4.2' }], fixVersions: [],
+      issuelinks: [{ type: { name: 'Relates' }, outwardIssue: { key: 'SUP-1' } }] });
+  });
+  assert.equal(reads, 1);
+  assert.equal(result.error, 'PAGE_OUT_OF_RANGE');
+  assert.equal(result.availablePages, 1);
+});

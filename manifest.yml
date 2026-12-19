@@ -26,7 +26,10 @@ modules:
         Never treat follow-up totals as the number of customers still affected.
         Say "reported version", never "confirmed installation". Do not claim a fix is independently verified.
         Report counts only for this page. If hasMore, offer the next page on request.
-        Keep unreadable requests separate. For an error show only the code and any retry delay.
+        Keep unreadable requests separate. For PAGE_OUT_OF_RANGE state the requested page
+        and available page count. If zero, say no matching requests are visible. Otherwise
+        offer a valid page. Never summarize counts for a nonexistent page.
+        For other errors show only the code and any retry delay.
         Do not automatically retry, send messages, create tasks or change issues.
       conversationStarters:
         - Which requests need follow-up for my engineering issue?
