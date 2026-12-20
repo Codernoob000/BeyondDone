@@ -1,6 +1,44 @@
 # Member B · Panel and independent QA
 
-The panel redesign and the four layout fixes are merged into `feature/demo-readiness` at 8492743. B tested that build in live Jira on 19 December 2026 and found no failures. New features are frozen. The [live results](#live-checks-on-the-current-development-site) and [remaining limits](#remaining-limits) are below.
+The panel redesign and the four layout fixes are merged into `feature/demo-readiness` at 8492743. B tested that build in live Jira on 19 December 2026 and found no failures. B then installed the production app on a separate Jira site on 20 December 2026, and every check passed. New features are frozen. The [production results](#production-verification-20-december-2026), [development results](#live-checks-on-the-current-development-site) and [remaining limits](#remaining-limits) are below.
+
+## Production verification, 20 December 2026
+
+B created a new Jira site with Rovo and installed BeyondDone from the production link, using B's own Atlassian account. Nothing was deployed from B's computer. Claude, an AI assistant, carried out the steps in B's browser. The data was fictional: one Done bug (PAY-1), one linked request (SUP-1), version 4.2 affected and version 5.0 released.
+
+| Check | Result |
+|---|---|
+| Installation | Pass, in about a minute. The only permission shown was "View Jira issue data" |
+| BeyondDone is in the bug's apps menu and opens | Pass |
+| Settings | Pass. The support project was found and "Affects versions" was listed first |
+| SUP-1 with 4.2 and No | Pass. Still affected, 1 request needs follow-up |
+| SUP-1 with 5.0 and No, then Refresh | Pass. Investigate recurrence, with the warning and red border |
+| SUP-1 with 5.0 and Yes, then Refresh | Pass. Customer confirmed, no follow-up needed |
+| Draft reply | Pass. It named the customer and version, and could be edited and discarded |
+| Agent can be found by searching for "BeyondDone" | Pass |
+| Agent answer for PAY-1 while SUP-1 was a recurrence | Pass |
+
+The agent was asked "Which requests need follow-up for PAY-1, and who should support contact first?" at 10:18 UTC. It answered in about 10 seconds without asking for settings. It said to contact the SUP-1 customer first and investigate a reported recurrence on a released fix. It used the ticket key and left out the customer name, as designed.
+
+The bug stayed Done throughout. No errors appeared. The Jira steps that were hard to find are now in the [setup guide](../judges/SETUP.md).
+
+### Dark mode
+
+Checked on the same site with Jira's dark theme. The Customer confirmed and Investigate recurrence results, the warning, the red border, the settings list, the draft box and the focus outline were all readable. The panel changed theme without a reload. This was checked by eye. Contrast was not measured.
+
+### Keyboard
+
+Checked on the same site using Tab, Shift+Tab, Enter and the arrow keys.
+
+| Check | Result |
+|---|---|
+| Start button, Check requests, Refresh and Change settings work with Enter | Pass |
+| Tab order is Refresh, Change settings, request link, then draft button. Shift+Tab reverses it | Pass |
+| The field list opens and can be chosen from with the arrow keys and Enter | Pass |
+| A draft can be opened, edited, left with Tab and discarded | Pass |
+| Each control shows a clear outline when reached with Tab or Shift+Tab | Pass |
+
+After a button loads or replaces content, no outline shows until the next Tab or Shift+Tab. The position is kept, so that key press moves to a control close by in the panel. This is a minor limit, not a failure.
 
 ## UI refinement, 19 December 2026
 
@@ -49,10 +87,10 @@ On a clean copy of 8492743, all 101 automated tests and ESLint passed.
 ### Remaining limits
 
 - **Switching between two issues that both have the panel** was not tested live, because only BDE-1 has it. The render test "switching issues removes results and drafts" covers this and passes.
-- **Dark theme and full keyboard use** have not been tested in live Jira.
-- **Screen readers** have not been tested.
+- **Screen readers** have not been tested, and dark theme contrast has not been measured.
+- **Keyboard checks** did not include typing a field ID or project key by hand, following a request link, or changing pages.
 - **"Checked at" can split across two lines** at some widths. This is cosmetic and stays unchanged, as agreed with Member A.
-- **Production installation and the production Rovo agent** still need an independent check on a separate site with Rovo. These results are from the development site only.
+- **The production agent** was asked one question about one linked request. Larger sets were tested on the development site only.
 
 ## UI redesign, 19 December 2026
 
