@@ -1,6 +1,6 @@
 # Member B · Panel and independent QA
 
-The panel redesign is merged into `feature/demo-readiness` at ad965b0 and running in live Jira. The current work is `feature/ui-refinement`, four layout fixes that target the same branch. The fixes have not run in live Jira yet.
+The panel redesign and the four layout fixes are merged into `feature/demo-readiness` at 8492743. B tested that build in live Jira on 19 December 2026 and found no failures. New features are frozen. The [live results](#live-checks-on-the-current-development-site) and [remaining limits](#remaining-limits) are below.
 
 ## UI refinement, 19 December 2026
 
@@ -28,15 +28,31 @@ Verdicts, request order, evidence times, reported versions, recurrence warnings,
 
 ### Live checks on the current development site
 
-B ran these on the merged redesign, before the four fixes. B's account can open both projects there.
+B ran these on 19 December 2026 on v2.6.0, the build with the redesign and the four fixes. They used BDE-1, its six linked requests and B's own account. No issue fields were changed for the tests.
 
 | Check | Result |
 |---|---|
-| `versions` and `BDS` on BDE-1 show "4 of 6 checked requests need follow-up" | Pass |
+| Opening BDE-1 shows only the start button | Pass |
+| Field list: "Affects versions" is first and the box says "Choose one" | Pass |
+| `versions` and `BDS` show "4 of 6 checked requests need follow-up" | Pass |
 | All six requests show the expected status | Pass |
+| Summary facts line up, cards have no extra gaps, and version text matches the text beside it | Pass |
 | BDS-5 shows the recurrence warning and a red border | Pass |
-| Drafts, a draft surviving Refresh, Refresh and issue switching | Not run yet |
-| Narrow width, dark theme and full keyboard use | Not run yet |
+| Draft reply for BDS-5 names Apex Payments and version 5.0 | Pass |
+| An edited draft is still there after Refresh, with a later "Checked at" time | Pass |
+| Narrow layout in a window 500 pixels wide: text wraps, nothing is cut off or overlaps | Pass |
+| BDS-1, in the side pane and as a full page, shows no panel results from BDE-1 | Pass |
+| Returning to BDE-1 from the BDS-1 page shows only the start button | Pass |
+
+On a clean copy of 8492743, all 101 automated tests and ESLint passed.
+
+### Remaining limits
+
+- **Switching between two issues that both have the panel** was not tested live, because only BDE-1 has it. The render test "switching issues removes results and drafts" covers this and passes.
+- **Dark theme and full keyboard use** have not been tested in live Jira.
+- **Screen readers** have not been tested.
+- **"Checked at" can split across two lines** at some widths. This is cosmetic and stays unchanged, as agreed with Member A.
+- **Production installation and the production Rovo agent** still need an independent check on a separate site with Rovo. These results are from the development site only.
 
 ## UI redesign, 19 December 2026
 
@@ -162,9 +178,9 @@ node_modules/.bin/eslint --ext .js,.jsx,.mjs src/panel tests/ui
 
 The render test is not named `*.test.mjs` because it needs esbuild, which is not a project dependency. Run it separately. Node prints a module type warning, which is harmless.
 
-## Not verified
+## Not verified as of 18 December 2026
 
-These need the integrated build on a Jira site:
+This list is kept for history. The [live results](#live-checks-on-the-current-development-site) above replace it where they overlap.
 
 - [ ] `forge lint` and a development deployment with the panel connected
 - [ ] The three sample results, then each change in step 7 of the setup guide
