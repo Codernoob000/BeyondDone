@@ -24,9 +24,11 @@ BeyondDone asks for one permission, `read:jira-work`. It reads Jira as the perso
 
 ## Quick check — one bug, one request, three outcomes
 
-1. In engineering, open **Releases**. If hidden, use **+** in the space navigation to add Releases. Create versions `4.2` and `5.0`. Mark `5.0` **Released**. A date alone is insufficient.
-2. Create a bug named **Checkout fails after payment authorization**. Set the Jira fields **Affects versions** to `4.2` and **Fix versions** to `5.0`. Mark the bug **Done**. Note its key.
-3. In support, create **Checkout failure at Cedar Market**. Leave it open. Paste these three plain-text lines into its description.
+1. In engineering, open **Releases**. If it is hidden, select **+** in the space navigation, choose **Releases**, then **Add to navigation**.
+   - Create versions `4.2` and `5.0`. If a new version is missing from the list, reload the page.
+   - Open `5.0` and change its stage from **Planned** to **Release**. Clear **Create release notes**, which is selected by default, and confirm. Check that `5.0` now shows **Released**. A release date alone is insufficient.
+2. Create a bug named **Checkout fails after payment authorization**. The create window may start on Epic, so set the work type to **Bug**. Set the Jira fields **Affects versions** to `4.2` and **Fix versions** to `5.0`. If you don't see them on the bug, select **Show more details** in its Details section. Mark the bug **Done**. Note its key.
+3. In support, create **Checkout failure at Cedar Market** as a task or support request, not an epic. Leave it open. Paste these three plain-text lines into its description.
 
 ```text
 Customer: Cedar Market
@@ -34,7 +36,7 @@ Installed Software Version: 4.2
 Customer Confirmed Resolution: No
 ```
 
-4. On the bug, select **Add linked work item → Add existing → relates to**, choose the support request and confirm the link.
+4. On the bug, select **Add linked work item → Add existing → relates to**, choose the support request and confirm the link. Check that the request is now listed under **Linked work items**.
 5. Open **BeyondDone** from the bug's apps menu. Select **Check customer impact**, choose the populated **Affects versions** field (`versions`) and your support key, then **Check requests**. Verify that the panel shows affected version 4.2 and released fix 5.0.
 6. In another tab, edit the support description as shown below. Save each edit and click **Refresh** inside BeyondDone. Leave both Jira statuses unchanged.
 
@@ -48,7 +50,7 @@ Here **No** means the customer explicitly reports continued failure. For an unan
 
 ### Compare with Rovo
 
-At each stage, open **Ask Rovo → BeyondDone Resolution Review**. Start a new chat and ask “Which requests need follow-up for PAY-1, and why?” Replace PAY-1 with your bug key. Compare the ticket key, outcome and counts with the panel. A reported failure on 5.0 warrants investigation. It does not establish the root cause.
+At each stage, open **Ask Rovo**. Select the agent name at the top of the chat, which is **Rovo** at first, search for `BeyondDone` and choose **BeyondDone Resolution Review**. Start a new chat and ask “Which requests need follow-up for PAY-1, and why?” Replace PAY-1 with your bug key. Compare the ticket key, outcome and counts with the panel. A reported failure on 5.0 warrants investigation. It does not establish the root cause.
 
 If Rovo asks for settings, provide the exact field ID and project key selected in the panel. Automatic selection assumes a populated native versions field and one external linked project. Check the project in the response. For multiple linked projects or custom fields, specify both settings explicitly.
 
@@ -58,7 +60,7 @@ Stop here for the quick check. To run the extended exercise, reuse existing vers
 
 ## 2. Create the versions
 
-In the engineering project, open **Releases** and create these versions. If you don't see **Releases**, turn it on in the project's feature settings.
+In the engineering project, open **Releases** and create these versions. Step 1 of the quick check explains how to show **Releases** and release a version. In a team-managed project, turn on Releases in the project's feature settings.
 
 | Version | State |
 |---|---|
@@ -160,6 +162,11 @@ Select **Draft reply** on a readable request. Edit the text and copy it to a loc
 
 | What you see | What to do |
 |---|---|
+| **Releases** is missing from the engineering project | Select **+** in the space navigation, choose **Releases**, then **Add to navigation** |
+| A new version is not in the list | Reload the page |
+| Version 5.0 is not shown as the released fix | Change the stage of `5.0` to **Release**, then check that it is in the bug's **Fix versions** |
+| The bug has no version fields | Select **Show more details** in the bug's Details section |
+| Rovo does not list the agent | Search for `BeyondDone` in the agent menu. The short list shows only some agents |
 | No fields or projects to choose | Enter `versions` or your custom field ID, and the support project key |
 | No linked requests found | Check the support project key and that the links use **relates to** |
 | A request unexpectedly says "Information required" | Check the label spelling, that versions match Jira exactly, and that the description is plain text |
